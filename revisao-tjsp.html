@@ -914,6 +914,245 @@
     .vid-group-head{ padding: 14px 16px; }
     .vid-group .item-list{ padding: 2px 16px 4px; }
   }
+
+  /* ---------- Questões de Simulados (motor de questões do Modelo Pagina, na ordem do simulado) ---------- */
+  :root{
+    --qs-ok: #2F7A4B; --qs-ok-soft: #E1F0E5;
+    --qs-bad: #A2352D; --qs-bad-soft: #F7E2DE;
+    --qs-warn: #9A5B00; --qs-warn-soft: #FBF0D9;
+    --qs-chip: #EBEDE5;
+    --qs-sel: #E7ECF6; --qs-sel-line: #3F5E96;
+    --sim-a: #F8C2B1; --sim-b: #F29E86; --sim-line: #E8734F; --sim-ink: #1B1B1B;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --qs-ok: #6FD39A; --qs-ok-soft: #173223; --qs-bad: #F2A49B; --qs-bad-soft: #3B201D;
+      --qs-warn: #E9C46A; --qs-warn-soft: #3A3218; --qs-chip: #232B35;
+      --qs-sel: #1F2A3D; --qs-sel-line: #8FB0EC;
+      --sim-a: #E7A693; --sim-b: #DA866C; --sim-line: #F08A68; --sim-ink: #1A1A1A;
+    }
+  }
+  :root[data-theme="dark"]{
+    --qs-ok: #6FD39A; --qs-ok-soft: #173223; --qs-bad: #F2A49B; --qs-bad-soft: #3B201D;
+    --qs-warn: #E9C46A; --qs-warn-soft: #3A3218; --qs-chip: #232B35;
+    --qs-sel: #1F2A3D; --qs-sel-line: #8FB0EC;
+    --sim-a: #E7A693; --sim-b: #DA866C; --sim-line: #F08A68; --sim-ink: #1A1A1A;
+  }
+
+  /* item do menu (acima de "00 · Todos os Vídeos") */
+  .nav-list > li.nav-li-sim{ padding: 2px 0 10px; margin-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .nav-item.nav-sim{
+    align-items: center; padding: 10px 14px; border-radius: 9px;
+    background: linear-gradient(90deg, var(--sim-a), var(--sim-b));
+    border: 1.5px solid var(--sim-line); color: var(--sim-ink);
+  }
+  .nav-item.nav-sim .nav-name{ font-size: 0.98rem; font-weight: 500; }
+  .nav-item.nav-sim:hover{ background: linear-gradient(90deg, var(--sim-a), var(--sim-b)); color: var(--sim-ink); filter: saturate(1.12) brightness(1.02); }
+  .nav-item.nav-sim[aria-current="page"]{
+    background: linear-gradient(90deg, var(--sim-a), var(--sim-b)); color: var(--sim-ink);
+    box-shadow: 0 0 0 3px rgba(232, 115, 79, .30); font-weight: 600;
+  }
+  .nav-item.nav-sim[aria-current="page"] .nav-name{ font-weight: 600; }
+  body.view-sim:not(.is-editing) .edit-toggle{ display: none; }
+
+  /* barra de ferramentas */
+  .qs{ display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+  .qs-toolbar{
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px;
+  }
+  .qs-filters{ flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 14px; }
+  .qs-field{ display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 220px; }
+  .qs-field > span{ font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); }
+  .qs-field select{
+    font: inherit; font-size: 0.9rem; padding: 8px 10px; border-radius: 9px; min-width: 0; width: 100%;
+    border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--ink);
+  }
+  .qs-fcount{ font-size: 0.82rem; color: var(--ink-faint); padding-bottom: 9px; }
+  .qs-mrow{ flex-basis: 100%; }
+  .qs-opts{ display: flex; flex-direction: column; gap: 8px; }
+  .qs-timer{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  .qs-tstat{ font-size: 0.8rem; color: var(--ink-faint); padding-left: 50px; margin-top: -4px; }
+  .qs-switch{ display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; font-size: 0.9rem; user-select: none; color: var(--ink); }
+  .qs-switch input{ appearance: none; -webkit-appearance: none; width: 40px; height: 22px; border-radius: 11px; background: var(--line-strong); position: relative; cursor: pointer; transition: background .2s; margin: 0; flex: none; }
+  .qs-switch input::after{ content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left .2s; }
+  .qs-switch input:checked{ background: var(--accent); }
+  .qs-switch input:checked::after{ left: 21px; }
+  .qs-seg{ display: inline-flex; border: 1px solid var(--line-strong); border-radius: 999px; overflow: hidden; }
+  .qs-seg button{ font: inherit; font-size: 0.84rem; font-weight: 600; border: none; background: var(--surface); color: var(--ink-soft); padding: 5px 14px; cursor: pointer; }
+  .qs-seg button + button{ border-left: 1px solid var(--line-strong); }
+  .qs-seg button.on{ background: var(--accent); color: #fff; }
+  .qs-seg.sm button{ padding: 3px 12px; }
+  .qs-chips{ display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .qs-chip{ background: var(--qs-chip); border-radius: 999px; padding: 4px 12px; font-size: 0.86rem; color: var(--ink-soft); border: none; font-family: inherit; }
+  .qs-chip b{ color: var(--ink); }
+  button.qs-chip{ cursor: pointer; }
+  button.qs-chip:hover, button.qs-chip[aria-expanded="true"]{ background: var(--accent-soft); color: var(--accent-ink); }
+  .qs-reset{ margin-left: auto; }
+  .qs-bar{ flex-basis: 100%; height: 6px; background: var(--qs-chip); border-radius: 3px; overflow: hidden; }
+  .qs-bar > i{ display: block; height: 100%; background: var(--accent); width: 0; transition: width .3s; }
+  .qs-confirm{ flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: var(--qs-warn-soft); border-radius: 10px; padding: 10px 12px; font-size: 0.9rem; }
+  .qs-lnk{ font: inherit; font-weight: 700; color: var(--accent); background: none; border: none; padding: 0; cursor: pointer; text-decoration: underline; }
+  .qs.statsmode .qs-qonly{ display: none !important; }
+
+  /* mapa das questões */
+  .qs-map{ flex-basis: 100%; border-top: 1px solid var(--line); padding-top: 10px; }
+  .qs-map > summary{ cursor: pointer; font-size: 0.86rem; font-weight: 600; color: var(--ink-soft); list-style: none; display: flex; align-items: center; gap: 8px; }
+  .qs-map > summary::-webkit-details-marker{ display: none; }
+  .qs-map > summary .chev{ transition: transform .2s; color: var(--ink-faint); }
+  .qs-map[open] > summary .chev{ transform: rotate(90deg); }
+  .qs-map-grp{ margin-top: 10px; }
+  .qs-map-grp h4{ margin: 0 0 6px; font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-faint); font-weight: 500; }
+  .qs-nums{ display: flex; flex-wrap: wrap; gap: 6px; }
+  .qs-nums button{
+    font: inherit; font-size: 0.8rem; font-weight: 600; font-variant-numeric: tabular-nums; min-width: 34px;
+    border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink-soft); border-radius: 999px; padding: 3px 8px; cursor: pointer;
+  }
+  .qs-nums button:hover{ border-color: var(--accent); color: var(--ink); }
+  .qs-nums button.ok{ border-color: var(--qs-ok); background: var(--qs-ok-soft); color: var(--qs-ok); }
+  .qs-nums button.no{ border-color: var(--qs-bad); background: var(--qs-bad-soft); color: var(--qs-bad); }
+  .qs-nums button.hid{ border-style: dashed; opacity: .55; }
+  .qs-nums button.cur{ box-shadow: 0 0 0 2px var(--accent); color: var(--ink); }
+  .qs-legend{ display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: 0.76rem; color: var(--ink-faint); }
+  .qs-legend i{ display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; border: 1px solid var(--line-strong); }
+  .qs-legend i.ok{ background: var(--qs-ok-soft); border-color: var(--qs-ok); }
+  .qs-legend i.no{ background: var(--qs-bad-soft); border-color: var(--qs-bad); }
+  .qs-legend i.cur{ box-shadow: 0 0 0 2px var(--accent); }
+
+  /* lista de ocultas */
+  .qs-hidelist{ flex-basis: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; background: var(--surface-2); }
+  .qs-hidelist h4{ margin: 0 0 6px; font-size: 0.9rem; color: var(--accent-ink); font-family: var(--font-body); }
+  .qs-hrow{ display: flex; gap: 10px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); font-size: 0.86rem; }
+  .qs-hrow:first-of-type{ border-top: none; }
+  .qs-hrow span{ flex: 1; color: var(--ink-soft); min-width: 0; }
+  .qs-hrow span b{ color: var(--ink); }
+  .qs-hfoot{ display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 8px; font-size: 0.8rem; color: var(--ink-faint); }
+  .qs-hidenote{ display: flex; gap: 10px; align-items: center; flex-wrap: wrap; background: var(--qs-warn-soft); border-radius: 10px; padding: 9px 14px; font-size: 0.92rem; }
+
+  /* cartão da questão */
+  .qs-card{ background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 22px 24px; min-width: 0; }
+  .qs-qhead{ display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; margin-bottom: 14px; }
+  .qs-qnum{ font-family: var(--font-display); font-weight: 600; font-size: 1.25rem; color: var(--ink); }
+  .qs-qorig{ color: var(--ink-faint); font-size: 0.84rem; }
+  .qs-tag{ font-size: 0.74rem; font-weight: 700; border-radius: 6px; padding: 2px 8px; line-height: 1.4; }
+  .qs-tag.s{ background: var(--accent-soft); color: var(--accent-ink); }
+  .qs-tag.g{ background: var(--qs-ok); color: #fff; }
+  .qs-tag.x{ background: var(--qs-chip); color: var(--ink-soft); }
+  .qs-tag.r{ background: var(--qs-bad-soft); color: var(--qs-bad); }
+  .qs-tag.y{ background: var(--qs-ok-soft); color: var(--qs-ok); }
+  .qs-meta{ color: var(--ink-faint); font-size: 0.82rem; margin: -10px 0 14px; }
+  .qs-note{ font-size: 0.82rem; color: var(--ink-soft); background: var(--qs-chip); border-radius: 8px; padding: 4px 10px; display: inline-block; margin-bottom: 10px; }
+  .qs-stem{ font-size: 0.98rem; line-height: 1.6; }
+  .qs-stem p{ margin: 0 0 10px; }
+  .qs-stem p.item{ padding-left: 28px; text-indent: -28px; }
+  .qs-stem p.item b{ display: inline-block; min-width: 28px; text-indent: 0; color: var(--ink); }
+  .qs-stem ul, .qs-exp ul{ margin: 0 0 10px; padding-left: 1.3em; }
+  .qs-stem li + li, .qs-exp li + li{ margin-top: 4px; }
+  .qs-alts{ list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 8px; }
+  .qs-alt{ display: flex; gap: 12px; align-items: flex-start; border: 1px solid var(--line); border-radius: 11px; padding: 10px 12px; cursor: pointer; background: var(--surface); transition: border-color .15s, background .15s; line-height: 1.5; }
+  .qs-alt:hover{ border-color: var(--accent); }
+  .qs-alt .l{ flex: 0 0 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--ink-faint); display: grid; place-items: center; font-weight: 700; font-size: 0.9rem; color: var(--ink-soft); }
+  .qs-alt.sel{ border-color: var(--qs-sel-line); background: var(--qs-sel); }
+  .qs-alt.sel .l{ background: var(--qs-sel-line); border-color: var(--qs-sel-line); color: #fff; }
+  .qs-alt.done{ cursor: default; }
+  .qs-alt.done:hover{ border-color: var(--line); }
+  .qs-alt.right, .qs-alt.right:hover{ border-color: var(--qs-ok); background: var(--qs-ok-soft); }
+  .qs-alt.right .l{ background: var(--qs-ok); border-color: var(--qs-ok); color: #fff; }
+  .qs-alt.wrong, .qs-alt.wrong:hover{ border-color: var(--qs-bad); background: var(--qs-bad-soft); }
+  .qs-alt.wrong .l{ background: var(--qs-bad); border-color: var(--qs-bad); color: #fff; }
+  .qs-actions{ display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; align-items: center; }
+  .qs-hint{ color: var(--ink-faint); font-size: 0.8rem; margin-left: auto; }
+  .qs-result{ margin-top: 16px; border-radius: 11px; padding: 12px 14px; font-weight: 600; }
+  .qs-result.ok{ background: var(--qs-ok-soft); color: var(--qs-ok); }
+  .qs-result.bad{ background: var(--qs-bad-soft); color: var(--qs-bad); }
+
+  /* fundamentação */
+  .qs-fund{ margin-top: 18px; border-top: 1px solid var(--line); padding-top: 16px; }
+  .qs-fund h3{ margin: 0 0 12px; font-size: 1.05rem; color: var(--ink); }
+  .qs-fitem{ border-left: 4px solid var(--line-strong); padding: 10px 14px; margin: 0 0 10px; background: var(--surface-2); border-radius: 0 10px 10px 0; }
+  .qs-fitem.g{ border-left-color: var(--qs-ok); }
+  .qs-ftop{ display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 4px; }
+  .qs-ftop > b{ font-size: 0.95rem; }
+  .qs-alttxt{ font-size: 0.86rem; color: var(--ink-faint); margin: 0 0 6px; line-height: 1.5; }
+  .qs-exp{ font-size: 0.93rem; line-height: 1.6; color: var(--ink); }
+  .qs-exp p{ margin: 0 0 8px; }
+  .qs-exp > :last-child{ margin-bottom: 0; }
+  .qs-exp .v{ font-weight: 700; }
+  .qs-exp .v.ok{ color: var(--qs-ok); }
+  .qs-exp .v.no{ color: var(--qs-bad); }
+  .qs-fsub{ margin: 16px 0 8px; font-family: var(--font-body); font-size: 0.82rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-faint); }
+  .qs-tbl{ width: 100%; border-collapse: collapse; font-size: 0.86rem; margin: 4px 0 10px; background: var(--surface); }
+  .qs-tbl caption{ text-align: left; font-weight: 700; padding: 0 0 6px; color: var(--ink); }
+  .qs-tbl th, .qs-tbl td{ border: 1px solid var(--line); padding: 6px 9px; text-align: left; vertical-align: top; }
+  .qs-tbl th{ background: var(--qs-chip); font-weight: 700; }
+  .qs-tblwrap{ overflow-x: auto; }
+  .qs-foot{ font-size: 0.8rem; color: var(--ink-faint); line-height: 1.55; display: flex; flex-direction: column; gap: 4px; }
+  .qs-foot b{ color: var(--ink-soft); }
+  .qs-empty{ text-align: center; padding: 36px 20px; }
+  .qs-empty h2{ margin: 0 0 8px; font-size: 1.2rem; }
+  .qs-empty p{ color: var(--ink-soft); margin-top: 6px; }
+
+  /* estatísticas */
+  .qs-sc h2{ margin: 0 0 6px; font-size: 1.15rem; }
+  .qs-sc .intro{ margin: 0 0 10px; color: var(--ink-soft); font-size: 0.9rem; }
+  .qs-sc .tot{ margin: 0 0 8px; font-weight: 600; font-size: 0.9rem; }
+  .qs-sbar{ display: grid; grid-template-columns: minmax(120px, 200px) 1fr; gap: 4px 12px; align-items: center; padding: 8px 6px; border-top: 1px solid var(--line); cursor: pointer; border-radius: 8px; }
+  .qs-sbar:hover{ background: var(--surface-2); }
+  .qs-sbar .lab{ font-weight: 700; font-size: 0.88rem; color: var(--ink); }
+  .qs-sbar .trk{ height: 22px; background: var(--qs-chip); border-radius: 6px; overflow: hidden; }
+  .qs-sbar .fill{ height: 100%; background: var(--accent); border-radius: 6px; display: flex; align-items: center; justify-content: flex-end; padding-right: 8px; color: #fff; font-weight: 700; font-size: 0.78rem; min-width: 30px; white-space: nowrap; }
+  .qs-sbar .fill.ok{ background: var(--qs-ok); }
+  .qs-sbar .fill.zero{ background: transparent; color: var(--ink-faint); justify-content: flex-start; padding-left: 8px; }
+  .qs-sbar .desc{ grid-column: 2; font-size: 0.82rem; color: var(--ink-faint); }
+  .qs-sbar .qlist{ grid-column: 2; display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; }
+  .qs-sbar .qlist .qhint{ font-size: 0.78rem; color: var(--ink-faint); align-self: center; }
+  .qs-sbar .qlist button{ font: inherit; font-size: 0.8rem; font-weight: 600; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 2px 10px; cursor: pointer; }
+  .qs-sbar .qlist button.ok{ border-color: var(--qs-ok); color: var(--qs-ok); }
+  .qs-sbar .qlist button.no{ border-color: var(--qs-bad); color: var(--qs-bad); }
+
+  /* relógio flutuante do temporizador */
+  .qs-pill{ position: fixed; right: 16px; bottom: 16px; z-index: 45; display: none; align-items: center; gap: 8px; overflow: hidden;
+    font: inherit; font-family: var(--font-body); font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer;
+    background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong); border-radius: 999px; padding: 8px 16px 9px 12px;
+    box-shadow: 0 6px 22px rgba(20, 30, 50, .20); }
+  .qs-pill.show{ display: flex; }
+  .qs-pill svg{ width: 18px; height: 18px; flex: none; color: var(--accent); }
+  .qs-pill .tt{ font-size: 1.08rem; letter-spacing: .3px; }
+  .qs-pill .tl{ font-size: 0.8rem; font-weight: 600; opacity: .85; }
+  .qs-pill .tl:empty{ display: none; }
+  .qs-pill i{ position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--accent); transition: width .25s linear; }
+  .qs-pill.warn{ background: var(--qs-warn-soft); border-color: var(--qs-warn); color: var(--qs-warn); }
+  .qs-pill.warn svg, .qs-pill.end svg{ color: inherit; }
+  .qs-pill.warn i{ background: var(--qs-warn); }
+  .qs-pill.end{ background: var(--qs-bad-soft); border-color: var(--qs-bad); color: var(--qs-bad); }
+  .qs-pill.end i{ background: var(--qs-bad); }
+  @media (prefers-reduced-motion: no-preference){
+    .qs-pill.end.run{ animation: qsPulse 1s ease-in-out infinite; }
+    @keyframes qsPulse{ 50%{ transform: scale(1.05); } }
+  }
+  body.is-editing .qs-pill{ bottom: 96px; }
+
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]) .qs-seg button.on,
+    :root:not([data-theme="light"]) .qs-tag.g,
+    :root:not([data-theme="light"]) .qs-sbar .fill,
+    :root:not([data-theme="light"]) .qs-alt.sel .l,
+    :root:not([data-theme="light"]) .qs-alt.right .l,
+    :root:not([data-theme="light"]) .qs-alt.wrong .l{ color: #12161C; }
+  }
+  :root[data-theme="dark"] .qs-seg button.on, :root[data-theme="dark"] .qs-tag.g, :root[data-theme="dark"] .qs-sbar .fill,
+  :root[data-theme="dark"] .qs-alt.sel .l, :root[data-theme="dark"] .qs-alt.right .l, :root[data-theme="dark"] .qs-alt.wrong .l{ color: #12161C; }
+
+  @media (max-width: 560px){
+    .qs-toolbar{ padding: 14px; }
+    .qs-card{ padding: 18px 16px; }
+    .qs-hint{ display: none; }
+    .qs-reset{ margin-left: 0; }
+    .qs-sbar{ grid-template-columns: 1fr; }
+    .qs-sbar .desc, .qs-sbar .qlist{ grid-column: 1; }
+    .qs-pill{ right: 12px; bottom: 12px; }
+    .qs-tstat{ padding-left: 0; margin-top: 0; }
+  }
 </style>
 <template id="app-shell"><div class="app">
   <div class="scrim" id="scrim"></div>
@@ -2430,6 +2669,2092 @@
     }
    ]
   }
+ ],
+ "simulados": [
+  {
+   "id": "checkmate-2026-11-28",
+   "nome": "Simulado CheckMate — 28/11/2026",
+   "curto": "CheckMate 28/11",
+   "curso": "Curso CheckMate · Espalhe Conhecimento",
+   "data": "2026-11-28",
+   "fonte": "Caderno de questões e correção comentada oficial do Simulado TJSP — Escrevente Técnico-Judiciário (Curso CheckMate). Enunciados, alternativas, gabarito e fundamentação conforme a correção oficial; a linha “Base legal” resume o dispositivo da resposta.",
+   "questoes": [
+    {
+     "n": 1,
+     "materia": "constitucional",
+     "secao": "Direito Constitucional",
+     "enun": [
+      "Cleitinho Croissant nasceu em Paris. Ele é filho de Astrogildo Croissant, brasileiro nato que estava na França em viagem de turismo, e de Gertrudes Ratatouille, francesa. Cleitinho nunca foi registrado em repartição brasileira e, aos 25 anos, passou a morar no Brasil. Seu amigo Ludovico Cassoulet é português e tem residência permanente no País. A vizinha de ambos, Zuleica Macaron, nasceu em Angola, mora no Brasil há um ano ininterrupto e tem idoneidade moral reconhecida.",
+      "À luz da Constituição Federal, é correto afirmar que"
+     ],
+     "alts": {
+      "A": "Cleitinho tornou-se brasileiro nato no momento em que fixou residência no Brasil, sendo a opção pela nacionalidade brasileira mera formalidade dispensável.",
+      "B": "Cleitinho poderá, em qualquer tempo, optar pela nacionalidade brasileira e, feita a opção, será brasileiro nato, podendo vir a ocupar o cargo de Ministro de Estado da Defesa, se preenchidos os demais requisitos.",
+      "C": "Zuleica, por ser originária de país de língua portuguesa, adquire automaticamente a nacionalidade brasileira, independentemente de requerimento, bastando a residência por um ano ininterrupto e a idoneidade moral.",
+      "D": "Ludovico, havendo reciprocidade em favor de brasileiros, terá atribuídos os direitos inerentes ao brasileiro, inclusive o de vir a ocupar a Presidência da Câmara dos Deputados.",
+      "E": "Se Cleitinho, depois de fazer a opção, apresentar pedido expresso de perda da nacionalidade brasileira perante a autoridade competente, ficará definitivamente impedido de readquirir a nacionalidade brasileira originária."
+     },
+     "gab": "B",
+     "base": "CF, art. 12, I, “c”, e § 3º, VII",
+     "refs": [
+      "CF, art. 12"
+     ],
+     "fund": [
+      {
+       "k": "A",
+       "v": "Incorreta",
+       "p": [
+        "A alternativa transforma em “mera formalidade dispensável” um requisito que a própria Constituição exige. O texto diz “venham a residir (...) e optem”. O conectivo “e” indica que residência e opção são cumulativas. Mudar-se para o Brasil não basta."
+       ]
+      },
+      {
+       "k": "B",
+       "v": "Correta",
+       "p": [
+        "Cleitinho nasceu no estrangeiro, então o critério do território (art. 12, I, “a”) não se aplica. Pelo critério do sangue, a Constituição dá três caminhos ao filho de pai ou mãe brasileiros nascido no exterior:",
+        "• Art. 12, I, “b”: o pai ou a mãe estava a serviço da República Federativa do Brasil. Astrogildo estava em viagem de turismo, então essa hipótese não se aplica. Esse é o primeiro filtro da questão: o examinador menciona o turismo justamente para afastar a letra “b”.",
+        "• Art. 12, I, “c”, primeira parte: registro em repartição brasileira competente, como um consulado. O enunciado diz expressamente que Cleitinho nunca foi registrado, então essa hipótese também não se aplica.",
+        "• Art. 12, I, “c”, segunda parte: vir a residir no Brasil e optar, em qualquer tempo, depois de atingida a maioridade, pela nacionalidade brasileira. É o caso de Cleitinho.",
+        "Nessa terceira hipótese, a Constituição exige dois requisitos cumulativos: a residência no Brasil e a opção. A opção pode ser feita “em qualquer tempo”, então não há prazo para ela, mas só pode ocorrer depois da maioridade. Por isso a doutrina fala em nacionalidade potestativa: ela depende de um ato de vontade do interessado.",
+        "Feita a opção, Cleitinho é brasileiro nato, e não naturalizado. Como brasileiro nato, pode ocupar, se preenchidos os demais requisitos, qualquer dos cargos privativos do art. 12, § 3º, inclusive o de Ministro de Estado da Defesa (inciso VII)."
+       ]
+      },
+      {
+       "k": "C",
+       "v": "Incorreta",
+       "p": [
+        "Zuleica, angolana, enquadra-se no art. 12, II, “a”, a chamada naturalização ordinária. A pegadinha está em duas expressões:",
+        "• “automaticamente”: a Constituição fala em quem, “na forma da lei, adquira” a nacionalidade. A naturalização depende de procedimento previsto em lei, e não decorre automaticamente do preenchimento dos requisitos;",
+        "• “independentemente de requerimento”: não existe naturalização sem pedido do interessado."
+       ]
+      },
+      {
+       "k": "D",
+       "v": "Incorreta",
+       "p": [
+        "Ludovico, português com residência permanente, enquadra-se no art. 12, § 1º, a chamada “quase nacionalidade” ou cláusula do quasi-nacional. Nesse caso:",
+        "• Ludovico não se torna brasileiro, continua português. Apenas recebe os direitos inerentes ao brasileiro, desde que haja reciprocidade em favor dos brasileiros em Portugal.",
+        "• A própria norma traz a ressalva “salvo os casos previstos nesta Constituição”. Ludovico nunca poderá ocupar os cargos privativos de brasileiro nato do § 3º, entre eles a Presidência da Câmara dos Deputados (inciso II)."
+       ]
+      },
+      {
+       "k": "E",
+       "v": "Incorreta",
+       "p": [
+        "A alternativa explora a mudança feita pela EC 131/2023, que reformulou a perda da nacionalidade:",
+        "• Antes da emenda, o brasileiro perdia a nacionalidade, em regra, quando adquiria outra. Essas hipóteses (antigas alíneas “a” e “b”) foram revogadas.",
+        "• Hoje, o brasileiro nato só perde a nacionalidade se fizer pedido expresso de perda perante autoridade brasileira competente, ressalvadas as situações que levem à apatridia (art. 12, § 4º, II).",
+        "• O § 5º, incluído pela mesma emenda, diz expressamente que essa renúncia não impede o interessado de readquirir sua nacionalidade brasileira originária, nos termos da lei.",
+        "Dizer que Cleitinho ficaria “definitivamente impedido” contraria frontalmente o § 5º."
+       ]
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "materia": "constitucional",
+     "secao": "Direito Constitucional",
+     "enun": [
+      "O Município de Cafundó das Palmeiras mantém regime próprio de previdência social. Vários de seus servidores querem saber como fica a própria aposentadoria. Com base na Constituição Federal, assinale a alternativa correta."
+     ],
+     "alts": {
+      "A": "Florisbela Catapimbas, agente de combate às endemias, só terá idade reduzida para se aposentar se lei complementar do Município fixar idade e tempo de contribuição diferenciados, como ocorre com os servidores com deficiência.",
+      "B": "Godofredo, ocupante de cargo de professor que leciona em curso de graduação de faculdade municipal, terá idade mínima reduzida em 5 anos, desde que comprove o tempo de efetivo exercício no magistério fixado em lei complementar.",
+      "C": "Clotilde Pururuca, ao completar 70 anos de idade, será aposentada compulsoriamente com proventos integrais, independentemente do tempo de contribuição.",
+      "D": "Epaminondas Torresmo, ocupante exclusivamente de cargo em comissão declarado em lei de livre nomeação e exoneração, vincula-se ao regime próprio de previdência social do Município.",
+      "E": "Gumercinda Paçoca, servidora efetiva que já cumpriu as exigências para a aposentadoria voluntária e optou por continuar em atividade, poderá receber abono de permanência equivalente, no máximo, ao valor de sua contribuição previdenciária, até completar a idade da aposentadoria compulsória, observados os critérios da lei municipal."
+     },
+     "gab": "E",
+     "base": "CF, art. 40, § 19",
+     "refs": [
+      "CF, art. 40"
+     ],
+     "fund": [
+      {
+       "k": "A",
+       "v": "Incorreta",
+       "p": [
+        "Nos §§ 4º-A, 4º-B e 4º-C (servidores com deficiência, policiais e agentes penitenciários e socioeducativos, servidores expostos a agentes nocivos), a Constituição diz que os critérios diferenciados “poderão ser estabelecidos por lei complementar” do ente.",
+        "• No § 5º-A (EC 140/2026), a própria Constituição já fixa os requisitos do agente comunitário de saúde e do agente de combate às endemias: 57 anos (mulher) e 60 anos (homem), com no mínimo 25 anos de contribuição e de efetivo exercício na atividade.",
+        "Florisbela, portanto, não depende de lei complementar municipal para ter a idade reduzida."
+       ]
+      },
+      {
+       "k": "B",
+       "v": "Incorreta",
+       "p": [
+        "A redução de 5 anos na idade do professor (§ 5º) só vale para quem comprova efetivo exercício do magistério na educação infantil e no ensino fundamental e médio. Godofredo leciona no ensino superior e, por isso, não tem direito à redução."
+       ]
+      },
+      {
+       "k": "C",
+       "v": "Incorreta",
+       "p": [
+        "Na aposentadoria compulsória, os proventos são proporcionais ao tempo de contribuição (§ 1º, II), e não integrais. Além disso, a idade é de 70 anos ou de 75 anos, na forma de lei complementar."
+       ]
+      },
+      {
+       "k": "D",
+       "v": "Incorreta",
+       "p": [
+        "Quem ocupa exclusivamente cargo em comissão declarado em lei de livre nomeação e exoneração vincula-se ao Regime Geral de Previdência Social (§ 13). O regime próprio é reservado aos titulares de cargo efetivo (caput)."
+       ]
+      },
+      {
+       "k": "E",
+       "v": "Correta",
+       "p": [
+        "A alternativa reproduz o art. 40, § 19. O servidor que já cumpriu os requisitos da aposentadoria voluntária e escolhe continuar trabalhando pode receber o abono de permanência. O valor é de no máximo o da sua contribuição previdenciária, e o abono é pago até a idade da aposentadoria compulsória, observados os critérios da lei do ente (no caso, a lei municipal)."
+       ]
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "materia": "constitucional",
+     "secao": "Direito Constitucional",
+     "enun": [
+      "Sobre as disposições constitucionais relativas à Administração Pública, assinale a alternativa correta."
+     ],
+     "alts": {
+      "A": "É vedada a acumulação remunerada de cargos públicos, mas admite-se, quando houver compatibilidade de horários, a de um cargo de professor com outro de qualquer natureza, observado em qualquer caso o teto remuneratório constitucional.",
+      "B": "Não serão computadas, para efeito do teto remuneratório, as parcelas de caráter indenizatório expressamente previstas em lei de cada ente federativo, aplicável ao respectivo âmbito.",
+      "C": "As funções de confiança e os cargos em comissão destinam-se apenas às atribuições de direção, chefia e assessoramento e devem ser exercidos exclusivamente por servidores ocupantes de cargo efetivo.",
+      "D": "O servidor titular de cargo efetivo que sofrer limitação em sua capacidade física ou mental poderá ser readaptado para cargo compatível, desde que tenha a habilitação e a escolaridade exigidas, passando a receber a remuneração do cargo de destino.",
+      "E": "Nos Estados, o teto no âmbito do Poder Judiciário é o subsídio dos Desembargadores do Tribunal de Justiça, limitado a 90,25% do subsídio mensal dos Ministros do STF. Esse limite aplica-se aos membros do Ministério Público e aos Procuradores, mas não aos Defensores Públicos, que se submetem ao subsídio do Governador."
+     },
+     "gab": "A",
+     "base": "CF, art. 37, XVI, “b” (EC 138/2025)",
+     "refs": [
+      "CF, art. 37"
+     ],
+     "fund": [
+      {
+       "k": "A",
+       "v": "Correta",
+       "p": [
+        "A acumulação remunerada de cargos públicos é proibida em regra, mas o art. 37, XVI traz exceções, desde que haja compatibilidade de horários e respeito ao teto (inciso XI). Com a redação da EC 138/2025, a alínea “b” passou a permitir um cargo de professor com outro de qualquer natureza. Antes, o segundo cargo precisava ser técnico ou científico, e esse é o detalhe que derruba quem estudou pela redação antiga."
+       ]
+      },
+      {
+       "k": "B",
+       "v": "Incorreta",
+       "p": [
+        "O § 11 (EC 135/2024) exclui do teto apenas as parcelas indenizatórias previstas em lei ordinária aprovada pelo Congresso Nacional, de caráter nacional, aplicada a todos os Poderes e órgãos constitucionalmente autônomos. Não serve, portanto, a lei de cada ente federativo."
+       ]
+      },
+      {
+       "k": "C",
+       "v": "Incorreta",
+       "p": [
+        "As funções de confiança são exercidas exclusivamente por servidores ocupantes de cargo efetivo. Os cargos em comissão são preenchidos por servidores de carreira nos casos, condições e percentuais mínimos previstos em lei, ou seja, uma parte deles pode ser ocupada por pessoas de fora do serviço público. A finalidade de ambos (direção, chefia e assessoramento) está correta."
+       ]
+      },
+      {
+       "k": "D",
+       "v": "Incorreta",
+       "p": [
+        "Na readaptação (§ 13), fica mantida a remuneração do cargo de origem. O restante da alternativa (limitação física ou mental, habilitação e escolaridade exigidas para o cargo de destino) está correto, e o erro está apenas no final."
+       ]
+      },
+      {
+       "k": "E",
+       "v": "Incorreta",
+       "p": [
+        "O inciso XI termina dizendo que o subteto do Judiciário estadual (subsídio dos Desembargadores, limitado a 90,25% do subsídio dos Ministros do STF) é aplicável aos membros do Ministério Público, aos Procuradores e aos Defensores Públicos. Excluir os Defensores contraria o texto constitucional."
+       ]
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "materia": "constitucional",
+     "secao": "Direito Constitucional",
+     "enun": [
+      "Considere as seguintes afirmações sobre os direitos e deveres individuais e coletivos:"
+     ],
+     "itens": [
+      [
+       "I",
+       "A casa é asilo inviolável do indivíduo, e ninguém nela pode entrar sem consentimento do morador, salvo em caso de flagrante delito ou desastre, ou para prestar socorro, durante o dia, ou, a qualquer hora, por determinação judicial."
+      ],
+      [
+       "II",
+       "As associações só poderão ser compulsoriamente dissolvidas ou ter suas atividades suspensas por decisão judicial, exigindo-se, em ambos os casos, o trânsito em julgado."
+      ],
+      [
+       "III",
+       "O mandado de segurança coletivo pode ser impetrado por partido político com representação no Congresso Nacional, bem como por associação legalmente constituída e em funcionamento há pelo menos um ano, em defesa dos interesses de seus membros ou associados."
+      ],
+      [
+       "IV",
+       "A lei considerará crimes inafiançáveis, imprescritíveis e insuscetíveis de graça ou anistia a prática da tortura, o tráfico ilícito de entorpecentes e drogas afins, o terrorismo e os crimes definidos como hediondos."
+      ]
+     ],
+     "cmd": [
+      "Está correto o que se afirma em"
+     ],
+     "alts": {
+      "A": "I, apenas.",
+      "B": "II, apenas.",
+      "C": "III, apenas.",
+      "D": "IV, apenas.",
+      "E": "II e III, apenas."
+     },
+     "gab": "C",
+     "gabNota": "somente a assertiva III está correta",
+     "base": "CF, art. 5º, LXX",
+     "refs": [
+      "CF, art. 5º"
+     ],
+     "fund": [
+      {
+       "k": "I",
+       "v": "Incorreta",
+       "p": [
+        "A assertiva inverte as exceções do inciso XI:",
+        "• flagrante delito, desastre ou prestação de socorro autorizam a entrada a qualquer hora, de dia ou de noite;",
+        "• a determinação judicial autoriza a entrada somente durante o dia."
+       ]
+      },
+      {
+       "k": "II",
+       "v": "Incorreta",
+       "p": [
+        "O inciso XIX trata das duas medidas de forma diferente. As duas exigem decisão judicial, mas o trânsito em julgado só é exigido para a dissolução compulsória (“exigindo-se, no primeiro caso...”). A suspensão das atividades pode ser determinada por decisão judicial ainda não definitiva."
+       ]
+      },
+      {
+       "k": "III",
+       "v": "Correta",
+       "p": [
+        "Pelo art. 5º, LXX, o mandado de segurança coletivo pode ser impetrado por:",
+        "• (a) partido político com representação no Congresso Nacional;",
+        "• (b) organização sindical, entidade de classe ou associação legalmente constituída e em funcionamento há pelo menos um ano, em defesa dos interesses de seus membros ou associados.",
+        "A assertiva reproduz corretamente os dois legitimados."
+       ]
+      },
+      {
+       "k": "IV",
+       "v": "Incorreta",
+       "p": [
+        "Os crimes do inciso XLIII (tortura, tráfico, terrorismo e hediondos) são inafiançáveis e insuscetíveis de graça ou anistia, mas não são imprescritíveis. A Constituição reserva a imprescritibilidade a apenas dois casos:",
+        "• racismo (inciso XLII);",
+        "• “ação de grupos armados, civis ou militares, contra a ordem constitucional e o Estado Democrático” (inciso XLIV)."
+       ]
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "materia": "constitucional",
+     "secao": "Direito Constitucional",
+     "enun": [
+      "De acordo com o disposto na Constituição Federal sobre os direitos sociais, assinale a alternativa correta."
+     ],
+     "alts": {
+      "A": "É direito dos trabalhadores urbanos e rurais a duração do trabalho normal não superior a 8 horas diárias e 44 horas semanais, facultada a compensação de horários e a redução da jornada mediante acordo ou convenção coletiva.",
+      "B": "Todo brasileiro em situação de vulnerabilidade social terá direito a uma renda básica familiar, garantida pelo poder público em programa temporário de transferência de renda, cujas normas e requisitos de acesso serão definidos em lei complementar.",
+      "C": "É vedada a dispensa do empregado sindicalizado a partir da posse no cargo de direção ou representação sindical e, se eleito como titular, até um ano após o final do mandato, salvo falta grave nos termos da lei.",
+      "D": "Excepcionalmente, convenção ou acordo coletivo de trabalho poderá estabelecer regime compensatório que assegure, na média, 2 dias de repouso semanal remunerado dentro do mês-calendário, garantido o gozo de pelo menos 1 desses dias no período máximo de 1 semana de trabalho.",
+      "E": "São assegurados à categoria dos trabalhadores domésticos, independentemente de condições estabelecidas em lei, o seguro-desemprego, o fundo de garantia do tempo de serviço e o seguro contra acidentes de trabalho."
+     },
+     "gab": "D",
+     "base": "CF, art. 7º, § 2º (EC 141/2026)",
+     "refs": [
+      "CF, art. 7º"
+     ],
+     "fund": [
+      {
+       "k": "A",
+       "v": "Incorreta",
+       "p": [
+        "Com a EC 141/2026, o inciso XIII passou a prever jornada de até 8 horas diárias e 40 horas semanais. O número 44 corresponde à redação antiga e foi colocado justamente para pegar quem não acompanhou a mudança."
+       ]
+      },
+      {
+       "k": "B",
+       "v": "Incorreta",
+       "p": [
+        "O art. 6º, parágrafo único (EC 114/2021) traz dois detalhes que a alternativa altera:",
+        "• o programa de transferência de renda é permanente, e não temporário;",
+        "• as normas e os requisitos de acesso são definidos em lei, e não em lei complementar, observada a legislação fiscal e orçamentária."
+       ]
+      },
+      {
+       "k": "C",
+       "v": "Incorreta",
+       "p": [
+        "Pelo art. 8º, VIII, a estabilidade do dirigente sindical:",
+        "• começa a partir do registro da candidatura, e não da posse;",
+        "• alcança o eleito “ainda que suplente”, e não apenas o titular;",
+        "• vai até um ano após o final do mandato, salvo falta grave nos termos da lei."
+       ]
+      },
+      {
+       "k": "D",
+       "v": "Correta",
+       "p": [
+        "A alternativa reproduz o art. 7º, § 2º, incluído pela EC 141/2026. Excepcionalmente, convenção ou acordo coletivo pode criar um regime compensatório que assegure, na média, 2 dias de repouso semanal remunerado no mês-calendário, garantido o gozo de pelo menos 1 desses dias dentro de 1 semana de trabalho. Isso se aplica inclusive a quem trabalha em regimes diferenciados."
+       ]
+      },
+      {
+       "k": "E",
+       "v": "Incorreta",
+       "p": [
+        "O art. 7º, § 1º divide os direitos dos trabalhadores domésticos em dois grupos:",
+        "• os de aplicação imediata (salário mínimo, irredutibilidade, 13º, jornada, repouso, férias, licenças etc.);",
+        "• os que dependem das condições estabelecidas em lei (incisos I, II, III, IX, XII, XXV e XXVIII).",
+        "O seguro-desemprego (II), o FGTS (III) e o seguro contra acidentes de trabalho (XXVIII) estão no segundo grupo. Por isso, a expressão “independentemente de condições estabelecidas em lei” torna a alternativa incorreta."
+       ]
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "materia": "processo-penal",
+     "secao": "Direito Processual Penal",
+     "enun": [
+      "Nero, juiz de direito, recebeu denúncia contra Luís Charlatão. Nero foi casado com Florzinha, filha de Luís Charlatão. O casamento foi dissolvido e o casal não teve filhos. No processo atua o promotor Marcos, sobrinho de Nero. O escrevente da vara é Sérgio, irmão de Luís Charlatão.",
+      "Com base no Código de Processo Penal, julgue as assertivas a seguir."
+     ],
+     "itens": [
+      [
+       "I",
+       "Como o casamento entre Nero e Florzinha foi dissolvido sem descendentes, cessou o vínculo de afinidade, e Nero pode julgar Luís Charlatão."
+      ],
+      [
+       "II",
+       "Marcos não poderá funcionar no processo e se sujeita, no que lhe for aplicável, às regras sobre suspeição e impedimento dos juízes."
+      ],
+      [
+       "III",
+       "Se Nero tiver aconselhado Luís Charlatão sobre os fatos, haverá causa de impedimento, e não de suspeição."
+      ],
+      [
+       "IV",
+       "As regras sobre suspeição dos juízes estendem-se a Sérgio, no que lhe for aplicável, por ser serventuário da justiça."
+      ],
+      [
+       "V",
+       "Se Nero tiver servido como testemunha no inquérito policial, haverá mera suspeição, que deve ser arguida pela parte interessada."
+      ]
+     ],
+     "cmd": [
+      "Assinale a alternativa correta."
+     ],
+     "alts": {
+      "A": "Todas as assertivas estão corretas.",
+      "B": "Apenas uma assertiva está correta.",
+      "C": "Apenas duas assertivas estão corretas.",
+      "D": "Apenas três assertivas estão corretas.",
+      "E": "Apenas quatro assertivas estão corretas."
+     },
+     "gab": "C",
+     "gabNota": "estão corretas as assertivas II e IV",
+     "base": "CPP, arts. 258 e 274",
+     "refs": [
+      "CPP, art. 258",
+      "CPP, art. 274"
+     ],
+     "fund": [
+      {
+       "k": "I",
+       "v": "Incorreta",
+       "p": [
+        "Pela regra geral do art. 255, o impedimento ou a suspeição por afinidade cessa com a dissolução do casamento sem descendentes. A parte final do artigo, porém, faz uma ressalva: mesmo nesse caso, não funcionará como juiz o genro (entre outros) de quem for parte. Nero é ex-genro de Luís Charlatão e continua proibido de julgá-lo."
+       ]
+      },
+      {
+       "k": "II",
+       "v": "Correta",
+       "p": [
+        "Sobrinho é parente colateral de terceiro grau. O art. 258 impede o membro do Ministério Público de funcionar nos processos em que o juiz seja seu parente, consanguíneo ou afim, em linha reta ou colateral, até o terceiro grau, inclusive. O mesmo artigo manda aplicar ao promotor, no que couber, as regras sobre suspeição e impedimento dos juízes."
+       ]
+      },
+      {
+       "k": "III",
+       "v": "Incorreta",
+       "p": [
+        "Ter aconselhado qualquer das partes é causa de suspeição (art. 254, IV), e não de impedimento."
+       ]
+      },
+      {
+       "k": "IV",
+       "v": "Correta",
+       "p": [
+        "Pelo art. 274, as regras sobre suspeição dos juízes estendem-se aos serventuários e funcionários da justiça, no que lhes for aplicável."
+       ]
+      },
+      {
+       "k": "V",
+       "v": "Incorreta",
+       "p": [
+        "Ter servido como testemunha é causa de impedimento (art. 252, II: “ele próprio houver desempenhado qualquer dessas funções ou servido como testemunha”)."
+       ]
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "materia": "processo-penal",
+     "secao": "Direito Processual Penal",
+     "enun": [
+      "Durante uma discussão de trânsito, Bruno Esquentadinho causou lesão corporal leve em Pérola Preciosa. A autoridade policial lavrou termo circunstanciado e encaminhou Bruno Esquentadinho e Pérola Preciosa imediatamente ao Juizado Especial Criminal. Na audiência preliminar, estavam presentes o Ministério Público, Bruno Esquentadinho, Pérola Preciosa e seus advogados.",
+      "Com base na Lei nº 9.099/1995, assinale a alternativa correta."
+     ],
+     "alts": {
+      "A": "Se houver composição dos danos civis, ela será reduzida a escrito e homologada por sentença irrecorrível, com eficácia de título a ser executado no juízo cível. Como a ação penal depende de representação, o acordo homologado acarreta a renúncia ao direito de representação.",
+      "B": "Se Pérola Preciosa não oferecer representação na própria audiência preliminar, ocorrerá a decadência do direito, e o processo será extinto.",
+      "C": "Se o crime praticado por Bruno Esquentadinho fosse de ação penal privada, o Ministério Público, não sendo caso de arquivamento, poderia propor a aplicação imediata de pena restritiva de direitos ou multa.",
+      "D": "Oferecida a denúncia, Bruno Esquentadinho terá o prazo de 10 dias para responder à acusação.",
+      "E": "Se Bruno Esquentadinho aceitar a transação penal, a pena restritiva de direitos ou multa aplicada importará reincidência e constará de certidão de antecedentes criminais."
+     },
+     "gab": "A",
+     "base": "Lei 9.099/1995, arts. 74 e 88",
+     "refs": [
+      "Lei 9.099/95, art. 74",
+      "Lei 9.099/95, art. 88"
+     ],
+     "fund": [
+      {
+       "k": "A",
+       "v": "Correta",
+       "p": [
+        "A alternativa combina três dispositivos:",
+        "• o art. 88, pelo qual a ação penal nos crimes de lesões corporais leves e lesões culposas depende de representação;",
+        "• o art. 74, caput, pelo qual a composição é homologada por sentença irrecorrível e tem eficácia de título a ser executado no juízo cível;",
+        "• o art. 74, parágrafo único, pelo qual, na ação privada ou na ação pública condicionada, o acordo homologado acarreta a renúncia ao direito de queixa ou representação."
+       ]
+      },
+      {
+       "k": "B",
+       "v": "Incorreta",
+       "p": [
+        "Pelo art. 75, parágrafo único, não oferecer a representação na audiência preliminar não implica decadência. O direito pode ser exercido no prazo previsto em lei."
+       ]
+      },
+      {
+       "k": "C",
+       "v": "Incorreta",
+       "p": [
+        "O art. 76 só prevê a proposta de transação pelo Ministério Público em duas situações: “havendo representação” (ação pública condicionada) ou “tratando-se de crime de ação penal pública incondicionada”. A ação penal privada não está no texto legal."
+       ]
+      },
+      {
+       "k": "D",
+       "v": "Incorreta",
+       "p": [
+        "No procedimento sumaríssimo, não há resposta escrita em 10 dias. Pelo art. 81, aberta a audiência de instrução e julgamento, o defensor responde à acusação oralmente, na própria audiência, e em seguida o juiz recebe ou não a denúncia. O prazo de 10 dias é o do procedimento ordinário e do sumário no CPP (art. 396)."
+       ]
+      },
+      {
+       "k": "E",
+       "v": "Incorreta",
+       "p": [
+        "Pelo art. 76, § 4º, a sanção não importa reincidência e só é registrada para impedir o mesmo benefício por 5 anos. Pelo § 6º, ela não consta de certidão de antecedentes, salvo para esse fim, e não tem efeitos civis."
+       ]
+      }
+     ]
+    },
+    {
+     "n": 8,
+     "materia": "processo-penal",
+     "secao": "Direito Processual Penal",
+     "enun": [
+      "O Ministério Público requereu a prisão preventiva de Júlio, acusado de integrar uma organização que aplica golpes contra idosos. O juiz indeferiu o pedido. Inconformado, o Ministério Público interpôs recurso em sentido estrito.",
+      "Com base no Código de Processo Penal, assinale a alternativa correta."
+     ],
+     "alts": {
+      "A": "O recurso tem efeito suspensivo automático, por tratar de decisão sobre prisão cautelar, de modo que o Tribunal deve decretar desde logo a custódia de Júlio.",
+      "B": "Sem prejuízo do juízo de retratação, o Ministério Público pode, a qualquer tempo até o julgamento, pedir ao Tribunal ad quem que conceda efeito ativo ao recurso. Para isso, deve demonstrar a relevância dos motivos, a plausibilidade do direito alegado e a probabilidade de dano irreparável ou de difícil reparação durante a tramitação.",
+      "C": "O pedido de efeito ativo deve ser dirigido ao próprio juiz que indeferiu a prisão, junto com as razões recursais, no prazo de 2 dias.",
+      "D": "Se, no juízo de retratação, o juiz reformar a decisão e decretar a preventiva, Júlio poderá recorrer por simples petição, e o juiz poderá modificar novamente a decisão.",
+      "E": "O recurso subirá obrigatoriamente nos próprios autos, porque essa hipótese está expressamente prevista entre os casos de subida nos autos principais."
+     },
+     "gab": "B",
+     "base": "CPP, art. 584, § 4º (Lei 15.358/2026)",
+     "refs": [
+      "CPP, art. 584"
+     ],
+     "fund": [
+      {
+       "k": "A",
+       "v": "Incorreta",
+       "p": [
+        "O efeito suspensivo do RESE vale só para os casos do art. 584, caput (perda da fiança, concessão de livramento condicional e incisos XV, XVII e XXIV do art. 581). Para o inciso V, o efeito suspensivo ou ativo depende de pedido e de demonstração dos requisitos do § 4º."
+       ]
+      },
+      {
+       "k": "B",
+       "v": "Correta",
+       "p": [
+        "A alternativa explora o art. 584, § 4º, incluído pela Lei 15.358/2026. Nos casos do art. 581, V (que inclui a decisão que indefere requerimento de prisão preventiva), o recorrente pode pedir ao Tribunal ad quem efeito suspensivo ou ativo. Vale fixar quatro detalhes:",
+        "• o pedido não prejudica o juízo de retratação do art. 589;",
+        "• pode ser feito a qualquer tempo, até o julgamento;",
+        "• é dirigido ao Tribunal ad quem;",
+        "• exige a demonstração da relevância dos motivos, da plausibilidade do direito e da probabilidade de dano irreparável ou de difícil reparação durante a tramitação.",
+        "Neste caso, o efeito que interessa ao Ministério Público é o ativo, porque não há o que suspender: ele quer obter a medida que o juiz negou (a prisão)."
+       ]
+      },
+      {
+       "k": "C",
+       "v": "Incorreta",
+       "p": [
+        "O pedido é dirigido ao Tribunal ad quem e pode ser feito a qualquer tempo, até o julgamento. O prazo de 2 dias é o das razões (art. 588), e não o do pedido de efeito ativo."
+       ]
+      },
+      {
+       "k": "D",
+       "v": "Incorreta",
+       "p": [
+        "Pelo art. 589, parágrafo único, se o juiz reformar a decisão, a parte contrária pode recorrer por simples petição se couber recurso, e não é mais lícito ao juiz modificá-la. Além disso, o art. 581, V não prevê RESE contra a decisão que decreta a preventiva, apenas contra a que a indefere ou revoga."
+       ]
+      },
+      {
+       "k": "E",
+       "v": "Incorreta",
+       "p": [
+        "O art. 583, II não inclui o inciso V entre os casos de subida nos próprios autos (a lista é I, III, IV, VI, VIII e X). O recurso só subirá nos autos se não prejudicar o andamento do processo (art. 583, III). Caso contrário, sobe por instrumento."
+       ]
+      }
+     ]
+    },
+    {
+     "n": 9,
+     "materia": "processo-penal",
+     "secao": "Direito Processual Penal",
+     "enun": [
+      "Com base no Código de Processo Penal, julgue as assertivas a seguir."
+     ],
+     "itens": [
+      [
+       "I",
+       "No procedimento do Tribunal do Júri, se o acusado for citado por edital, o prazo de 10 dias para a resposta à acusação será contado da publicação do edital. Se a resposta não for apresentada no prazo legal, o juiz nomeará defensor para oferecê-la em até 10 dias, concedendo-lhe vista dos autos."
+      ],
+      [
+       "II",
+       "Se o acusado citado por edital comparecer, em qualquer tempo, o processo observará o disposto nos arts. 394 e seguintes do CPP, e o prazo para a resposta à acusação começará a correr a partir do comparecimento pessoal do acusado ou do defensor constituído."
+      ],
+      [
+       "III",
+       "Se o advogado do acusado faltar à sessão de julgamento do Tribunal do Júri sem escusa legítima, e o acusado não constituir outro, o fato será imediatamente comunicado ao presidente da seccional da OAB, com a data designada para a nova sessão. Para preservar a plenitude de defesa, o julgamento poderá ser adiado tantas vezes quantas forem necessárias, até que o acusado esteja assistido por advogado de sua confiança."
+      ],
+      [
+       "IV",
+       "No procedimento ordinário, se for ordenada diligência considerada imprescindível, de ofício ou a requerimento da parte, a audiência será concluída sem as alegações finais. Realizada a diligência, as partes apresentarão memoriais no prazo comum de 5 dias, e o juiz proferirá a sentença em 10 dias."
+      ],
+      [
+       "V",
+       "Nos debates em plenário do Júri, a acusação e a defesa terão uma hora e meia cada uma, e haverá uma hora para a réplica e outro tanto para a tréplica. Se houver mais de um acusado, o tempo da acusação e da defesa será elevado ao dobro, e o da réplica e da tréplica será acrescido de uma hora."
+      ]
+     ],
+     "cmd": [
+      "Assinale a alternativa correta."
+     ],
+     "alts": {
+      "A": "Todas as assertivas estão corretas.",
+      "B": "Apenas uma assertiva está correta.",
+      "C": "Apenas duas assertivas estão corretas.",
+      "D": "Apenas três assertivas estão corretas.",
+      "E": "Apenas quatro assertivas estão corretas."
+     },
+     "gab": "B",
+     "gabNota": "está correta apenas a assertiva II",
+     "base": "CPP, arts. 363, § 4º, e 396, parágrafo único",
+     "refs": [
+      "CPP, art. 363",
+      "CPP, art. 396"
+     ],
+     "fund": [
+      {
+       "k": "I",
+       "v": "Incorreta",
+       "p": [
+        "O erro está na contagem do prazo. Pelo art. 406, § 1º, no caso de citação inválida ou por edital, o prazo de 10 dias é contado a partir do comparecimento, em juízo, do acusado ou de defensor constituído, e não da publicação do edital. A segunda parte está correta (art. 408: o juiz nomeia defensor para oferecer a resposta em até 10 dias, com vista dos autos). A regra do júri segue a mesma lógica do procedimento comum (art. 396, parágrafo único): o citado por edital não tem prazo correndo antes de aparecer."
+       ]
+      },
+      {
+       "k": "II",
+       "v": "Correta",
+       "p": [
+        "A assertiva combina o art. 363, § 4º (comparecendo em qualquer tempo o acusado citado por edital, o processo segue os arts. 394 e seguintes) com o art. 396, parágrafo único (no caso de citação por edital, o prazo da defesa começa a correr do comparecimento pessoal do acusado ou do defensor constituído)."
+       ]
+      },
+      {
+       "k": "III",
+       "v": "Incorreta",
+       "p": [
+        "A primeira parte está correta (art. 456, caput: comunicação à seccional da OAB, com a data da nova sessão). O erro está no número de adiamentos. Pelo art. 456, § 1º, se não houver escusa legítima, o julgamento será adiado somente uma vez, e o acusado deve ser julgado quando chamado novamente. Pelo § 2º, nessa hipótese o juiz intima a Defensoria Pública para o novo julgamento, que será marcado para o primeiro dia desimpedido, observado o prazo mínimo de 10 dias."
+       ]
+      },
+      {
+       "k": "IV",
+       "v": "Incorreta",
+       "p": [
+        "Pelo art. 404, parágrafo único, o prazo dos memoriais é sucessivo, e não comum. Primeiro a acusação apresenta os seus, e depois a defesa, cada uma em 5 dias. Isso garante que a defesa fale por último, depois de conhecer os argumentos da acusação. O restante da assertiva (audiência concluída sem alegações finais e sentença em 10 dias) está correto."
+       ]
+      },
+      {
+       "k": "V",
+       "v": "Incorreta",
+       "p": [
+        "A primeira parte reproduz corretamente o art. 477, caput. O erro está na inversão do § 2º: havendo mais de um acusado, o tempo da acusação e da defesa é acrescido de 1 hora (passa a 2 horas e meia), e o da réplica e da tréplica é elevado ao dobro (passa a 2 horas)."
+       ]
+      }
+     ]
+    },
+    {
+     "n": 10,
+     "materia": "processo-penal",
+     "secao": "Direito Processual Penal",
+     "enun": [
+      "Sobre os recursos e as ações autônomas de impugnação no Código de Processo Penal, assinale a alternativa correta."
+     ],
+     "alts": {
+      "A": "Se o Ministério Público não apelar no prazo legal, o ofendido não habilitado como assistente poderá apelar no prazo de 15 dias, contado da intimação da sentença, e o recurso terá efeito suspensivo.",
+      "B": "Quando não for unânime a decisão de segunda instância favorável ao réu, o Ministério Público poderá opor embargos infringentes e de nulidade, no prazo de 10 dias, contado da publicação do acórdão.",
+      "C": "A revisão criminal só pode ser requerida antes da extinção da pena, e o pedido pode ser reiterado livremente, em todos os casos.",
+      "D": "A carta testemunhável deve ser requerida ao escrivão nas 48 horas seguintes ao despacho que denegar o recurso, e não tem efeito suspensivo. Se estiver suficientemente instruída, o tribunal pode decidir logo o mérito do recurso.",
+      "E": "No julgamento de habeas corpus de competência originária do tribunal, havendo empate, prevalece sempre o voto do presidente, ainda que ele já tenha votado."
+     },
+     "gab": "D",
+     "base": "CPP, arts. 640, 644 e 646",
+     "refs": [
+      "CPP, art. 640",
+      "CPP, art. 644",
+      "CPP, art. 646"
+     ],
+     "fund": [
+      {
+       "k": "A",
+       "v": "Incorreta",
+       "p": [
+        "Pelo art. 598, a apelação do ofendido não tem efeito suspensivo. Pelo parágrafo único, o prazo de 15 dias corre do dia em que terminar o prazo do Ministério Público, e não da intimação da sentença."
+       ]
+      },
+      {
+       "k": "B",
+       "v": "Incorreta",
+       "p": [
+        "Pelo art. 609, parágrafo único, os embargos infringentes e de nulidade só cabem contra decisão não unânime desfavorável ao réu. São um recurso exclusivo da defesa, e o Ministério Público não pode usá-los para reverter uma decisão favorável ao acusado. A pegadinha está no prazo e no termo inicial, que estão corretos (10 dias a contar da publicação do acórdão) e dão à alternativa aparência de verdade."
+       ]
+      },
+      {
+       "k": "C",
+       "v": "Incorreta",
+       "p": [
+        "Pelo art. 622, a revisão pode ser requerida em qualquer tempo, antes da extinção da pena ou depois dela. Pelo parágrafo único, a reiteração só é admitida se fundada em novas provas."
+       ]
+      },
+      {
+       "k": "D",
+       "v": "Correta",
+       "p": [
+        "A alternativa reúne o art. 640 (requerimento ao escrivão nas 48 horas seguintes ao despacho que denegar o recurso), o art. 646 (sem efeito suspensivo) e o art. 644 (se estiver suficientemente instruída, o tribunal decide logo, de meritis)."
+       ]
+      },
+      {
+       "k": "E",
+       "v": "Incorreta",
+       "p": [
+        "O art. 664, parágrafo único distingue duas situações. Se o presidente não tiver votado, ele profere o voto de desempate. Se já tiver votado, prevalece a decisão mais favorável ao paciente. No mesmo sentido, o art. 615, § 1º manda prevalecer, em caso de empate em matéria penal, a decisão mais favorável ao imputado."
+       ]
+      }
+     ]
+    },
+    {
+     "n": 11,
+     "materia": "direito-penal",
+     "secao": "Direito Penal",
+     "enun": [
+      "Sobre os crimes de falsidade documental previstos no Código Penal, assinale a alternativa correta."
+     ],
+     "alts": {
+      "A": "Para efeitos penais, equiparam-se a documento público o emanado de entidade paraestatal, o título ao portador ou transmissível por endosso, as ações de sociedade comercial, os livros mercantis e o testamento público.",
+      "B": "Para os fins do crime de falsificação de documento público, o cartão de crédito ou de débito equipara-se a documento público.",
+      "C": "No crime de falsidade ideológica, a pena é aumentada de sexta parte se o agente é funcionário público e comete o crime prevalecendo-se do cargo, ou se a falsificação ou alteração é de assentamento de registro civil.",
+      "D": "Quem faz uso de papel público falsificado, como selo destinado a controle tributário ou vale postal, pratica o crime de uso de documento falso previsto no art. 304 do Código Penal, com a pena cominada à falsificação.",
+      "E": "Quem utiliza indevidamente selo ou sinal público verdadeiro, em prejuízo de outrem ou em proveito próprio ou alheio, responde por crime autônomo, com pena inferior à prevista para quem falsifica o selo ou sinal."
+     },
+     "gab": "C",
+     "base": "CP, art. 299, parágrafo único",
+     "refs": [
+      "CP, art. 299"
+     ],
+     "fund": [
+      {
+       "k": "A",
+       "v": "Incorreta",
+       "p": [
+        "O art. 297, § 2º equipara a documento público o testamento particular, e não o testamento público. O testamento público já é documento público por natureza e não precisaria de equiparação."
+       ]
+      },
+      {
+       "k": "B",
+       "v": "Incorreta",
+       "p": [
+        "Pelo art. 298, parágrafo único, o cartão de crédito ou de débito equipara-se a documento particular."
+       ]
+      },
+      {
+       "k": "C",
+       "v": "Correta",
+       "p": [
+        "A alternativa reproduz o art. 299, parágrafo único. Há duas hipóteses de aumento de sexta parte: o funcionário que se prevalece do cargo e a falsificação de assentamento de registro civil."
+       ]
+      },
+      {
+       "k": "D",
+       "v": "Incorreta",
+       "p": [
+        "O art. 304 só alcança o uso dos papéis falsificados ou alterados a que se referem os arts. 297 a 302. Os papéis públicos do art. 293 (selo de controle tributário, papel de crédito público, vale postal, entre outros) ficam fora desse intervalo. Quem usa esses papéis falsificados incorre na conduta equiparada do próprio art. 293, § 1º, I (“usa, guarda, possui ou detém qualquer dos papéis falsificados a que se refere este artigo”), com a mesma pena da falsificação: reclusão de 2 a 8 anos, e multa. Se o agente recebeu o papel de boa-fé e o usa depois de conhecer a falsidade, aplica-se o § 4º (detenção de 6 meses a 2 anos, ou multa)."
+       ]
+      },
+      {
+       "k": "E",
+       "v": "Incorreta",
+       "p": [
+        "Pelo art. 296, § 1º, II, quem utiliza indevidamente o selo ou sinal verdadeiro incorre nas mesmas penas de quem o falsifica (reclusão de 2 a 6 anos, e multa)."
+       ]
+      }
+     ]
+    },
+    {
+     "n": 12,
+     "materia": "direito-penal",
+     "secao": "Direito Penal",
+     "enun": [
+      "Na tesouraria da Prefeitura de Vila Esperta ocorreram os seguintes fatos:",
+      "• Zé Mãozinha, tesoureiro, saiu para almoçar e, por descuido, deixou o cofre aberto.",
+      "• Tonho Pidão, servidor de outro setor que não tinha a posse dos valores, aproveitou a facilidade de circular livremente pela repartição e subtraiu o dinheiro do cofre.",
+      "• Na mesma semana, Dona Generosa, fiscal de tributos, exigiu de um comerciante o pagamento de um tributo que sabia ser indevido.",
+      "Com base no Código Penal, assinale a alternativa correta."
+     ],
+     "alts": {
+      "A": "Zé Mãozinha responde por peculato culposo, e a reparação do dano extinguirá a sua punibilidade ainda que ocorra depois da sentença irrecorrível.",
+      "B": "Tonho Pidão não tinha a posse dos valores. Por isso, responde por furto comum, e não por peculato.",
+      "C": "Dona Generosa comete concussão, punida com reclusão de 2 a 12 anos, e multa.",
+      "D": "Se Zé Mãozinha reparar o dano antes da sentença irrecorrível, terá extinta a punibilidade. Dona Generosa praticou excesso de exação na forma simples, e não na qualificada.",
+      "E": "Todas as condutas descritas configuram crimes materiais, e nenhum dos crimes praticados é subsidiário."
+     },
+     "gab": "D",
+     "base": "CP, arts. 312, §§ 2º e 3º, e 316, § 1º",
+     "refs": [
+      "CP, art. 312",
+      "CP, art. 316"
+     ],
+     "fund": [
+      {
+       "k": "A",
+       "v": "Incorreta",
+       "p": [
+        "O art. 312, § 3º dá efeitos diferentes à reparação conforme o momento: antes da sentença irrecorrível, ela extingue a punibilidade; depois dela, apenas reduz de metade a pena imposta."
+       ]
+      },
+      {
+       "k": "B",
+       "v": "Incorreta",
+       "p": [
+        "Tonho Pidão comete o chamado peculato-furto (art. 312, § 1º). Mesmo sem ter a posse do bem, o funcionário que o subtrai, valendo-se da facilidade que lhe proporciona a qualidade de funcionário, recebe a mesma pena do peculato (reclusão de 2 a 12 anos, e multa)."
+       ]
+      },
+      {
+       "k": "C",
+       "v": "Incorreta",
+       "p": [
+        "Exigir tributo que sabe ou deveria saber indevido é excesso de exação (art. 316, § 1º), punido com reclusão de 3 a 8 anos, e multa. A concussão é a exigência de vantagem indevida (caput)."
+       ]
+      },
+      {
+       "k": "D",
+       "v": "Correta",
+       "p": [
+        "A alternativa tem duas partes, e as duas estão corretas:",
+        "• Zé Mãozinha concorreu culposamente para o crime de outrem (art. 312, § 2º). Pelo § 3º, a reparação do dano antes da sentença irrecorrível extingue a punibilidade.",
+        "• Dona Generosa exigiu tributo que sabia ser indevido, conduta do art. 316, § 1º (excesso de exação na forma simples). A forma qualificada, prevista no § 2º, exige que o funcionário desvie, em proveito próprio ou de outrem, o que recebeu indevidamente para recolher aos cofres públicos. O enunciado não narra desvio, e Generosa nem chegou a receber o valor."
+       ]
+      },
+      {
+       "k": "E",
+       "v": "Incorreta",
+       "p": [
+        "A segunda parte está correta: nenhum dos tipos praticados traz a cláusula de subsidiariedade expressa (“se o fato não constitui crime mais grave”), que aparece em outros crimes do capítulo, como os dos arts. 314 e 325. O erro está na primeira parte. O excesso de exação praticado por Dona Generosa é crime formal: consuma-se com a própria exigência, ainda que o tributo não seja pago. Os peculatos de Zé Mãozinha e Tonho Pidão, por outro lado, são crimes materiais, porque dependem da efetiva subtração do dinheiro."
+       ]
+      }
+     ]
+    },
+    {
+     "n": 13,
+     "materia": "direito-penal",
+     "secao": "Direito Penal",
+     "enun": [
+      "Considere as seguintes afirmações sobre as causas de aumento e de diminuição de pena nos crimes contra a administração da Justiça:"
+     ],
+     "itens": [
+      [
+       "I",
+       "Na denunciação caluniosa, a pena é aumentada de sexta parte se o agente se serve de anonimato ou de nome suposto, e é diminuída de metade se a imputação for de prática de contravenção."
+      ],
+      [
+       "II",
+       "Na comunicação falsa de crime ou de contravenção, a pena é diminuída de metade se o agente comunicar à autoridade a ocorrência de contravenção que sabe não ter se verificado."
+      ],
+      [
+       "III",
+       "No falso testemunho ou falsa perícia, as penas aumentam-se de um terço até a metade se o crime é praticado mediante suborno ou com o fim de obter prova destinada a produzir efeito em processo penal, ou em processo civil em que for parte entidade da administração pública direta ou indireta."
+      ],
+      [
+       "IV",
+       "Na coação no curso do processo, a pena aumenta-se de um terço até a metade se o processo envolver crime contra a dignidade sexual."
+      ],
+      [
+       "V",
+       "Quem dá, oferece ou promete dinheiro a testemunha para que ela faça afirmação falsa em depoimento terá a pena aumentada da metade se o crime for cometido com o fim de obter prova destinada a produzir efeito em processo penal."
+      ]
+     ],
+     "cmd": [
+      "Está correto apenas o que se afirma em"
+     ],
+     "alts": {
+      "A": "I e II.",
+      "B": "I e IV.",
+      "C": "II e III.",
+      "D": "III e V.",
+      "E": "IV e V."
+     },
+     "gab": "B",
+     "gabNota": "estão corretas as assertivas I e IV",
+     "base": "CP, arts. 339, §§ 1º e 2º, e 344, parágrafo único",
+     "refs": [
+      "CP, art. 339",
+      "CP, art. 344"
+     ],
+     "fund": [
+      {
+       "k": "I",
+       "v": "Correta",
+       "p": [
+        "A assertiva reproduz o art. 339, §§ 1º e 2º: aumento de sexta parte pelo anonimato ou nome suposto, e redução de metade quando a imputação é de contravenção."
+       ]
+      },
+      {
+       "k": "II",
+       "v": "Incorreta",
+       "p": [
+        "O art. 340 pune do mesmo modo a comunicação falsa de crime ou de contravenção (detenção de um a seis meses, ou multa) e não prevê nenhuma causa de diminuição. A redução de metade pela contravenção existe apenas na denunciação caluniosa (art. 339, § 2º)."
+       ]
+      },
+      {
+       "k": "III",
+       "v": "Incorreta",
+       "p": [
+        "As hipóteses de aumento estão corretas (suborno, prova para processo penal ou para processo civil com entidade da administração direta ou indireta). O erro está na fração. Pelo art. 342, § 1º, as penas aumentam-se de um sexto a um terço. A fração “de um terço até a metade” é a da coação no curso do processo (assertiva IV)."
+       ]
+      },
+      {
+       "k": "IV",
+       "v": "Correta",
+       "p": [
+        "A assertiva reproduz o art. 344, parágrafo único, incluído pela Lei 14.245/2021 (Lei Mariana Ferrer)."
+       ]
+      },
+      {
+       "k": "V",
+       "v": "Incorreta",
+       "p": [
+        "A conduta é a do art. 343 (corrupção de testemunha), e a hipótese de aumento está correta. O erro está na fração. Pelo art. 343, parágrafo único, as penas aumentam-se de um sexto a um terço, a mesma fração do falso testemunho."
+       ]
+      }
+     ],
+     "tabela": {
+      "titulo": "Resumo das frações dos crimes contra a Administração da Justiça",
+      "cols": [
+       "Crime",
+       "Causa",
+       "Efeito na pena"
+      ],
+      "rows": [
+       [
+        "Denunciação caluniosa (art. 339)",
+        "Anonimato ou nome suposto",
+        "Aumento de 1/6"
+       ],
+       [
+        "Denunciação caluniosa (art. 339)",
+        "Imputação de contravenção",
+        "Diminuição de 1/2"
+       ],
+       [
+        "Comunicação falsa (art. 340)",
+        "Não há",
+        "Não há"
+       ],
+       [
+        "Falso testemunho (art. 342)",
+        "Suborno ou prova para processo penal ou civil com a Administração",
+        "Aumento de 1/6 a 1/3"
+       ],
+       [
+        "Corrupção de testemunha (art. 343)",
+        "Prova para processo penal ou civil com a Administração",
+        "Aumento de 1/6 a 1/3"
+       ],
+       [
+        "Coação no curso do processo (art. 344)",
+        "Crime contra a dignidade sexual",
+        "Aumento de 1/3 até 1/2"
+       ],
+       [
+        "Fraude processual (art. 347)",
+        "Efeito em processo penal, ainda que não iniciado",
+        "Pena em dobro"
+       ],
+       [
+        "Exploração de prestígio (art. 357)",
+        "Alega ou insinua destinação ao juiz, testemunha etc.",
+        "Aumento de 1/3"
+       ]
+      ]
+     }
+    },
+    {
+     "n": 14,
+     "materia": "direito-penal",
+     "secao": "Direito Penal",
+     "enun": [
+      "Com base no Código Penal e na jurisprudência sumulada do STJ, assinale a alternativa correta."
+     ],
+     "alts": {
+      "A": "No crime de fraude em certames de interesse público, a pena é aumentada da metade se o fato é cometido por funcionário público.",
+      "B": "A conduta de atribuir-se falsa identidade perante a autoridade policial é atípica quando praticada em situação de autodefesa, para ocultar maus antecedentes.",
+      "C": "Comete o crime de inserção de dados falsos em sistema de informações qualquer funcionário público, ainda que não autorizado a operar o sistema, e a pena é de detenção de 3 meses a 2 anos, e multa.",
+      "D": "O crime de subtrair ou inutilizar, total ou parcialmente, livro oficial, processo ou documento confiado à custódia de funcionário, em razão de ofício, ou de particular em serviço público, é tipo misto alternativo e não é crime próprio nem subsidiário.",
+      "E": "Incorre nas mesmas penas do crime de fraude em certames de interesse público quem permite ou facilita, por qualquer meio, o acesso de pessoas não autorizadas ao conteúdo sigiloso do certame. Se da ação ou omissão resultar dano à administração pública, o crime será qualificado."
+     },
+     "gab": "E",
+     "base": "CP, art. 311-A, §§ 1º e 2º",
+     "refs": [
+      "CP, art. 311-A"
+     ],
+     "fund": [
+      {
+       "k": "A",
+       "v": "Incorreta",
+       "p": [
+        "O art. 311-A, § 3º aumenta a pena de um terço se o fato é cometido por funcionário público. É comum confundir essa fração com outras do capítulo."
+       ]
+      },
+      {
+       "k": "B",
+       "v": "Incorreta",
+       "p": [
+        "A Súmula 522 do STJ diz o contrário: a conduta de atribuir-se falsa identidade perante a autoridade policial é típica, ainda que em situação de alegada autodefesa."
+       ]
+      },
+      {
+       "k": "C",
+       "v": "Incorreta",
+       "p": [
+        "A alternativa mistura os dois crimes de sistemas de informação:",
+        "• o art. 313-A (inserção de dados falsos) exige que o agente seja funcionário autorizado, e a pena é de reclusão de 2 a 12 anos, e multa;",
+        "• a pena de detenção de 3 meses a 2 anos, e multa, é a do art. 313-B (modificação ou alteração não autorizada de sistema de informações)."
+       ]
+      },
+      {
+       "k": "D",
+       "v": "Incorreta",
+       "p": [
+        "A alternativa faz três afirmações sobre o art. 337, e só a última está errada:",
+        "• É tipo misto alternativo (verdadeiro): o tipo descreve dois verbos, “subtrair, ou inutilizar”. Quem subtrai o documento e depois o inutiliza, no mesmo contexto, comete um único crime.",
+        "• Não é crime próprio (verdadeiro): o art. 337 está no capítulo dos crimes praticados por particular contra a administração em geral e pode ser cometido por qualquer pessoa. O documento é que precisa estar confiado à custódia de funcionário ou de particular em serviço público. Não confunda com o art. 314, que é crime próprio: exige que o funcionário tenha a guarda do documento em razão do cargo.",
+        "• É crime subsidiário (aqui está o erro): o preceito secundário traz a cláusula de subsidiariedade expressa: a pena se aplica “se o fato não constitui crime mais grave”."
+       ]
+      },
+      {
+       "k": "E",
+       "v": "Correta",
+       "p": [
+        "A alternativa reúne o art. 311-A, § 1º (conduta equiparada de permitir ou facilitar o acesso de pessoas não autorizadas) e o § 2º (forma qualificada pelo resultado: se da ação ou omissão resulta dano à administração pública, a pena passa a ter novos limites mínimo e máximo)."
+       ]
+      }
+     ]
+    },
+    {
+     "n": 15,
+     "materia": "processo-civil",
+     "secao": "Direito Processual Civil",
+     "enun": [
+      "Eduardo está negociando a compra de um apartamento vendido por Adriana, que alega ser proprietária exclusiva do imóvel, embora tenha acabado de se divorciar de Pedro. Por cautela, Eduardo pretende verificar se o bem foi atribuído exclusivamente a Adriana na partilha. Assim, compareceu à 3ª Vara de Família e Sucessões do Foro de Folha Verde para solicitar certidão. A partir da situação descrita, assinale a alternativa correta:"
+     ],
+     "alts": {
+      "A": "Eduardo poderá requerer certidão do dispositivo da sentença proferida no divórcio, desde que demonstre interesse jurídico.",
+      "B": "Eduardo não terá acesso a tal informação, tampouco poderá pedir certidão, já que esse pleito é restrito às partes e seus procuradores.",
+      "C": "Eduardo poderá solicitar certidão integral do processo de divórcio, desde que demonstre interesse jurídico.",
+      "D": "Eduardo deverá ingressar no processo de divórcio para que tenha acesso à informação pretendida.",
+      "E": "Eduardo poderá obter certidão do dispositivo da sentença, dispensada a demonstração do interesse jurídico."
+     },
+     "gab": "A",
+     "base": "CPC, art. 189, II e § 2º",
+     "refs": [
+      "CPC, art. 189"
+     ],
+     "fund": [
+      {
+       "k": "A",
+       "v": "Correta",
+       "p": [
+        "Fundamento: art. 189, §§ 1º e 2º, do CPC. Os processos de família tramitam, em regra, sob segredo de justiça. O terceiro que demonstrar interesse jurídico pode requerer certidão do dispositivo da sentença. A certidão não equivale a acesso irrestrito aos autos."
+       ]
+      },
+      {
+       "k": "B",
+       "v": "Incorreta",
+       "p": [
+        "Fundamento: art. 189, § 2º, do CPC. O dispositivo admite expressamente requerimento de certidão por terceiro que demonstre interesse jurídico."
+       ]
+      },
+      {
+       "k": "C",
+       "v": "Incorreta",
+       "p": [
+        "Fundamento: art. 189, §§ 1º e 2º, do CPC. O interesse jurídico autoriza requerer certidão do dispositivo da sentença, não a íntegra do processo sigiloso."
+       ]
+      },
+      {
+       "k": "D",
+       "v": "Incorreta",
+       "p": [
+        "Fundamento: art. 189, § 2º, do CPC. Não é necessário tornar-se parte. A lei permite ao terceiro interessado requerer certidão nos limites legais."
+       ]
+      },
+      {
+       "k": "E",
+       "v": "Incorreta",
+       "p": [
+        "Fundamento: art. 189, § 2º, do CPC. A demonstração do interesse jurídico é requisito expresso para o terceiro que pretende obter a certidão."
+       ]
+      }
+     ]
+    },
+    {
+     "n": 16,
+     "materia": "processo-civil",
+     "secao": "Direito Processual Civil",
+     "enun": [
+      "Fred prestou serviços para uma empresa como técnico de TI e foi desligado por justa causa após, supostamente, utilizar indevidamente equipamentos da empresa para realizar transferências financeiras para sua conta. A empresa JJ Serviços ajuizou ação indenizatória. Além de documentos que indicam a probabilidade do direito, apresentou provas de que Fred começou a transferir seus ativos a terceiros e a esvaziar suas contas, criando risco concreto de frustração de eventual condenação.",
+      "Requereu, por isso, bloqueio de valores em conta bancária, tendo o juiz proferido decisão deferindo a medida. Considerando o CPC, assinale a alternativa correta:"
+     ],
+     "alts": {
+      "A": "O juiz se equivocou porque não há qualquer argumento válido para o deferimento de tutela provisória.",
+      "B": "O juiz acertou porque se trata de tutela de urgência de natureza antecipada, sendo cabível, neste caso, o bloqueio de valores da conta corrente de Fred.",
+      "C": "O juiz acertou porque se trata de tutela de urgência de natureza cautelar, podendo o bloqueio ser efetivado na forma de arresto.",
+      "D": "O juiz se equivocou porque o bloqueio somente poderia ser efetuado ao final do processo.",
+      "E": "O juiz acertou porque se trata de situação que permite o deferimento de tutela de evidência."
+     },
+     "gab": "C",
+     "base": "CPC, arts. 300 e 301",
+     "refs": [
+      "CPC, art. 300",
+      "CPC, art. 301"
+     ],
+     "fund": [
+      {
+       "k": "A",
+       "v": "Incorreta",
+       "p": [
+        "Fundamento: art. 300 do CPC. A probabilidade do direito e o perigo de dano ou risco ao resultado útil do processo podem justificar tutela de urgência. O enunciado descreve elementos concretos desses requisitos."
+       ]
+      },
+      {
+       "k": "B",
+       "v": "Incorreta",
+       "p": [
+        "Fundamento: arts. 300 e 301 do CPC. A medida descrita busca conservar patrimônio para assegurar futura satisfação do crédito, sem antecipar o pagamento da indenização. Sua natureza é cautelar."
+       ]
+      },
+      {
+       "k": "C",
+       "v": "Correta",
+       "p": [
+        "Fundamento: arts. 300 e 301 do CPC. O arresto é expressamente indicado pelo art. 301 como medida idônea à efetivação da tutela cautelar. Exigem-se probabilidade do direito e perigo de dano ou risco ao resultado útil."
+       ]
+      },
+      {
+       "k": "D",
+       "v": "Incorreta",
+       "p": [
+        "Fundamento: arts. 294, 300 e 301 do CPC. A tutela cautelar pode ser concedida antes do julgamento final para preservar a utilidade do processo."
+       ]
+      },
+      {
+       "k": "E",
+       "v": "Incorreta",
+       "p": [
+        "Fundamento: art. 311 do CPC. A tutela de evidência depende do enquadramento em uma das hipóteses legais do art. 311. O risco de dissipação patrimonial fundamenta, no caso, tutela de urgência cautelar, não tutela de evidência."
+       ]
+      }
+     ]
+    },
+    {
+     "n": 17,
+     "materia": "processo-civil",
+     "secao": "Direito Processual Civil",
+     "enun": [
+      "Em relação às provas em espécie, analise as afirmações a seguir e, ao final, assinale a resposta correta:"
+     ],
+     "itens": [
+      [
+       "I",
+       "O depoimento pessoal poderá ser requerido por qualquer das partes, não sendo possível que o juiz o ordene de ofício."
+      ],
+      [
+       "II",
+       "A legitimidade para a ação de anulação da confissão é de qualquer interessado."
+      ],
+      [
+       "III",
+       "Nas situações em que a lei exige o instrumento público como prova da substância do ato, nenhuma outra prova poderá supri-lo."
+      ],
+      [
+       "IV",
+       "O menor de idade não poderá ser arguido como testemunha."
+      ]
+     ],
+     "cmd": [
+      "Estão corretas:"
+     ],
+     "alts": {
+      "A": "Apenas I e IV.",
+      "B": "Apenas III e IV.",
+      "C": "I, II e III.",
+      "D": "Apenas III.",
+      "E": "Apenas I."
+     },
+     "gab": "D",
+     "gabNota": "somente a afirmação III está correta",
+     "base": "CPC, art. 406",
+     "refs": [
+      "CPC, art. 406"
+     ],
+     "fund": [
+      {
+       "k": "I",
+       "v": "Incorreta",
+       "p": [
+        "Fundamento: art. 385 do CPC. O juiz pode determinar o depoimento pessoal de ofício; o art. 385 ressalva expressamente esse poder."
+       ]
+      },
+      {
+       "k": "II",
+       "v": "Incorreta",
+       "p": [
+        "Fundamento: art. 393 do CPC. A ação anulatória cabe ao confitente, ou a seus sucessores nas hipóteses legais, e não a qualquer interessado."
+       ]
+      },
+      {
+       "k": "III",
+       "v": "Correta",
+       "p": [
+        "Fundamento: art. 406 do CPC. Quando a lei exigir instrumento público como substância do ato, nenhuma outra prova poderá suprir sua falta."
+       ]
+      },
+      {
+       "k": "IV",
+       "v": "Incorreta",
+       "p": [
+        "Fundamento: art. 447, § 1º, III, do CPC. A incapacidade para testemunhar por idade alcança o menor de 16 anos, e não todo menor de 18 anos."
+       ]
+      }
+     ],
+     "obs": [
+      "Como só a afirmação III é verdadeira, a resposta é a alternativa (D) Apenas III. As alternativas A, B, C e E incluem afirmações falsas (I, II ou IV)."
+     ]
+    },
+    {
+     "n": 18,
+     "materia": "processo-civil",
+     "secao": "Direito Processual Civil",
+     "enun": [
+      "Jorge é parte em uma ação de despejo, tendo sido proferida sentença condenando Luana ao pagamento de R$ 5.000,00 referentes aos aluguéis em atraso e à desocupação do imóvel. Luana interpôs apelação e os autos foram encaminhados ao Tribunal para julgamento. Jorge pretende iniciar imediatamente o cumprimento provisório da condenação ao pagamento da quantia. A partir da situação acima apresentada, assinale a alternativa correta:"
+     ],
+     "alts": {
+      "A": "Jorge não poderá apresentar cumprimento de sentença neste momento, devendo aguardar o trânsito em julgado.",
+      "B": "Jorge poderá apresentar o cumprimento de sentença nos próprios autos, diretamente ao Tribunal.",
+      "C": "Jorge poderá apresentar cumprimento de sentença, mas Luana não poderá apresentar impugnação até o julgamento do recurso.",
+      "D": "Não é cabível multa caso Luana deixe de pagar o valor em 15 dias.",
+      "E": "Jorge poderá requerer o cumprimento provisório por petição dirigida ao juízo competente, sendo Luana intimada para pagar voluntariamente a quantia em 15 dias, sob pena das consequências legais."
+     },
+     "gab": "E",
+     "base": "CPC, arts. 520, 522 e 523; Lei 8.245/1991, art. 58, V",
+     "refs": [
+      "CPC, art. 520",
+      "CPC, art. 522",
+      "CPC, art. 523"
+     ],
+     "fund": [
+      {
+       "k": "A",
+       "v": "Incorreta",
+       "p": [
+        "Fundamento: art. 520 do CPC e art. 58, V, da Lei nº 8.245/1991. O cumprimento provisório é possível quando o recurso não possui efeito suspensivo. Nas ações de despejo, a Lei do Inquilinato prevê, como regra, apenas efeito devolutivo aos recursos."
+       ]
+      },
+      {
+       "k": "B",
+       "v": "Incorreta",
+       "p": [
+        "Fundamento: arts. 516 e 522 do CPC. O cumprimento provisório é requerido por petição dirigida ao juízo competente, não diretamente ao Tribunal apenas porque a apelação está em julgamento."
+       ]
+      },
+      {
+       "k": "C",
+       "v": "Incorreta",
+       "p": [
+        "Fundamento: art. 520, § 1º, do CPC. O executado pode apresentar impugnação ao cumprimento provisório, observadas as regras do art. 525."
+       ]
+      },
+      {
+       "k": "D",
+       "v": "Incorreta",
+       "p": [
+        "Fundamento: art. 520, § 2º, c/c art. 523, § 1º, do CPC. A multa de 10% e os honorários advocatícios de 10% também incidem no cumprimento provisório de condenação ao pagamento de quantia certa, se não houver pagamento voluntário no prazo legal."
+       ]
+      },
+      {
+       "k": "E",
+       "v": "Correta",
+       "p": [
+        "Fundamento: arts. 520, 522 e 523 do CPC; art. 58, V, da Lei nº 8.245/1991. Como a apelação na ação de despejo tem, em regra, efeito apenas devolutivo, é cabível o cumprimento provisório. Para a obrigação de pagar quantia, aplica-se o prazo de 15 dias e, não ocorrendo pagamento voluntário, a multa e os honorários do art. 523, § 1º."
+       ]
+      }
+     ]
+    },
+    {
+     "n": 19,
+     "materia": "processo-civil",
+     "secao": "Direito Processual Civil",
+     "enun": [
+      "Considere as seguintes situações:"
+     ],
+     "itens": [
+      [
+       "I",
+       "Marco pretende impetrar mandado de segurança para obter medicamento de que necessita continuamente."
+      ],
+      [
+       "II",
+       "Joana pretende ajuizar ação para receber diferenças relativas a reajustes salariais que deixou de receber da Municipalidade, onde é professora de instituição de ensino."
+      ],
+      [
+       "III",
+       "Josué pretende ajuizar ação popular em razão de dilapidação do patrimônio histórico de sua cidade."
+      ],
+      [
+       "IV",
+       "Maria pretende ajuizar ação de ressarcimento por danos decorrentes de queda sofrida em via pública, atribuindo responsabilidade ao Município no valor de 50 salários-mínimos."
+      ]
+     ],
+     "cmd": [
+      "Nos termos da Lei nº 12.153/2009, quais ações poderão ser propostas perante o Juizado Especial da Fazenda Pública?"
+     ],
+     "alts": {
+      "A": "I, II e IV.",
+      "B": "II, III e IV.",
+      "C": "I, II, III e IV.",
+      "D": "II e III.",
+      "E": "II e IV."
+     },
+     "gab": "E",
+     "base": "Lei 12.153/2009, art. 2º, caput e § 1º, I",
+     "refs": [
+      "Lei 12.153/09, art. 2º"
+     ],
+     "fund": [
+      {
+       "k": "A",
+       "v": "Incorreta",
+       "p": [
+        "Fundamento: art. 2º, § 1º, I, da Lei nº 12.153/2009. O mandado de segurança está expressamente excluído da competência do Juizado Especial da Fazenda Pública."
+       ]
+      },
+      {
+       "k": "B",
+       "v": "Incorreta",
+       "p": [
+        "Fundamento: art. 2º, § 1º, I, da Lei nº 12.153/2009. A ação popular está expressamente excluída da competência do Juizado Especial da Fazenda Pública."
+       ]
+      },
+      {
+       "k": "C",
+       "v": "Incorreta",
+       "p": [
+        "Fundamento: art. 2º, § 1º, I, da Lei nº 12.153/2009. Inclui mandado de segurança e ação popular, ambos expressamente excluídos."
+       ]
+      },
+      {
+       "k": "D",
+       "v": "Incorreta",
+       "p": [
+        "Fundamento: art. 2º, § 1º, I, da Lei nº 12.153/2009. A ação popular não pode tramitar no Juizado Especial da Fazenda Pública."
+       ]
+      },
+      {
+       "k": "E",
+       "v": "Correta",
+       "p": [
+        "Fundamento: art. 2º, caput e § 1º da Lei nº 12.153/2009. A cobrança de diferenças remuneratórias e a ação indenizatória contra o Município podem, em princípio, tramitar no Juizado, respeitado o teto de 60 salários mínimos e ausente outra hipótese legal de exclusão."
+       ]
+      }
+     ]
+    },
+    {
+     "n": 20,
+     "materia": "legislacao-interna",
+     "secao": "Normas de Serviço da Corregedoria Geral da Justiça",
+     "enun": [
+      "Thaís é escrevente técnico-judiciária, sendo que logo em sua primeira semana de trabalho, foi abordada por advogado que pretende consultar integralmente um processo eletrônico. Considerando as Normas de Serviço da Corregedoria Geral da Justiça, assinale a orientação correta que deveria ser dada por Thaís no caso em tela:"
+     ],
+     "alts": {
+      "A": "O advogado, mediante certificação digital, poderá ter acesso à íntegra de qualquer processo.",
+      "B": "O advogado apenas poderá ter acesso à íntegra de processo no qual atua e desde que tenha login e senha.",
+      "C": "O advogado deverá juntar procuração em qualquer processo e solicitar ao juiz liberação de acesso.",
+      "D": "O advogado poderá consultar processos públicos, após cadastramento no Portal e mediante certificação digital ou login e senha.",
+      "E": "O advogado deverá demonstrar interesse jurídico para acessar qualquer processo eletrônico."
+     },
+     "gab": "D",
+     "base": "NSCGJ, Tomo I, art. 1.226, I",
+     "refs": [
+      "NSCGJ, art. 1.226"
+     ],
+     "fund": [
+      {
+       "k": "A",
+       "v": "Incorreta",
+       "p": [
+        "Fundamento: NSCGJ, Tomo I, art. 1.226, I. A consulta integral não é irrestrita: nos processos em segredo de justiça, o advogado deve estar vinculado aos autos por procuração."
+       ]
+      },
+      {
+       "k": "B",
+       "v": "Incorreta",
+       "p": [
+        "Fundamento: NSCGJ, Tomo I, art. 1.226, I. Em processos públicos, o advogado cadastrado pode consultar a íntegra mesmo sem atuar no feito; o acesso pode ocorrer por certificação digital ou login e senha."
+       ]
+      },
+      {
+       "k": "C",
+       "v": "Incorreta",
+       "p": [
+        "Fundamento: NSCGJ, Tomo I, art. 1.226, I. A exigência de vinculação por procuração refere-se ao acesso integral a processos em segredo de justiça, não aos processos públicos."
+       ]
+      },
+      {
+       "k": "D",
+       "v": "Correta",
+       "p": [
+        "Fundamento: NSCGJ, Tomo I, art. 1.226, I. A norma permite ao advogado cadastrado consultar a íntegra dos processos públicos mediante uma das formas de autenticação previstas."
+       ]
+      },
+      {
+       "k": "E",
+       "v": "Incorreta",
+       "p": [
+        "Fundamento: NSCGJ, Tomo I, art. 1.226, I. A regra não exige demonstração de interesse jurídico para consulta de processos públicos por advogado cadastrado."
+       ]
+      }
+     ]
+    },
+    {
+     "n": 21,
+     "materia": "legislacao-interna",
+     "secao": "Regimento Interno do TJSP",
+     "enun": [
+      "Em relação às atribuições do Corregedor-Geral da Justiça, analise as afirmações:"
+     ],
+     "itens": [
+      [
+       "I",
+       "Superintender, em primeira instância, a distribuição de feitos de qualquer natureza."
+      ],
+      [
+       "II",
+       "Instaurar e instruir processo de acompanhamento do desempenho de juízes não vitalícios e vitalícios."
+      ],
+      [
+       "III",
+       "Decidir sobre a interdição de cadeias públicas."
+      ],
+      [
+       "IV",
+       "Conceder afastamento a juízes."
+      ]
+     ],
+     "cmd": [
+      "Estão corretas, de acordo com o Regimento Interno do TJSP:"
+     ],
+     "alts": {
+      "A": "I e III.",
+      "B": "I, III e IV.",
+      "C": "I e II.",
+      "D": "II e III.",
+      "E": "II e IV."
+     },
+     "gab": "A",
+     "gabNota": "estão corretas as afirmações I e III",
+     "base": "RITJSP, art. 28, I e XII",
+     "refs": [
+      "RITJSP, art. 28"
+     ],
+     "fund": [
+      {
+       "k": "I",
+       "v": "Correta",
+       "p": [
+        "Fundamento: art. 28, I, do Regimento Interno do TJSP. O inciso I atribui ao Corregedor-Geral a supervisão da distribuição em primeira instância."
+       ]
+      },
+      {
+       "k": "II",
+       "v": "Incorreta",
+       "p": [
+        "Fundamento: art. 28, III, do Regimento Interno do TJSP. O inciso III trata do acompanhamento do desempenho dos juízes não vitalícios, e não dos vitalícios."
+       ]
+      },
+      {
+       "k": "III",
+       "v": "Correta",
+       "p": [
+        "Fundamento: art. 28, XII, do Regimento Interno do TJSP. O inciso XII prevê a decisão sobre interdição de cadeias públicas."
+       ]
+      },
+      {
+       "k": "IV",
+       "v": "Incorreta",
+       "p": [
+        "Fundamento: art. 28 do Regimento Interno do TJSP. A concessão de afastamento a juízes não consta, nesses termos, como atribuição do Corregedor-Geral no rol do art. 28."
+       ]
+      }
+     ],
+     "obs": [
+      "Por isso, a resposta é a alternativa (A) I e III. As alternativas B, C, D e E incluem a afirmação II ou a IV, que são falsas."
+     ]
+    },
+    {
+     "n": 22,
+     "materia": "legislacao-interna",
+     "secao": "Resoluções do TJSP",
+     "enun": [
+      "Júlio é escrevente técnico-judiciário e pretende realizar suas atividades profissionais em ambiente virtual. Considerando a Resolução TJSP nº 850/2021, assinale a alternativa correta:"
+     ],
+     "alts": {
+      "A": "Júlio poderá realizar atividades relativas a processos físicos ou digitais em teletrabalho.",
+      "B": "Júlio terá direito ao recebimento dos mesmos benefícios do regime presencial.",
+      "C": "Júlio terá reuniões periódicas com o magistrado da unidade para avaliação de seu desempenho no teletrabalho.",
+      "D": "Se deferida sua participação no teletrabalho, a informação deverá ser encaminhada à Secretaria de Gestão de Pessoas no prazo de 15 dias úteis da autorização.",
+      "E": "Júlio não poderá manter contato com partes ou advogados sem ciência prévia do gestor ou, na impossibilidade, posterior."
+     },
+     "gab": "E",
+     "base": "Res. TJSP 850/2021, art. 12, XI",
+     "refs": [
+      "Res. 850/21, art. 12"
+     ],
+     "fund": [
+      {
+       "k": "A",
+       "v": "Incorreta",
+       "p": [
+        "Fundamento: arts. 8º, § 1º, e 9º, I, da Resolução TJSP nº 850/2021. Para servidores, a resolução exige que as atividades em teletrabalho sejam exclusivamente relativas a processamentos digitais."
+       ]
+      },
+      {
+       "k": "B",
+       "v": "Incorreta",
+       "p": [
+        "Fundamento: arts. 3º e 8º, § 2º, da Resolução TJSP nº 850/2021. A resolução assegura os mesmos direitos do regime presencial, inclusive auxílio-alimentação, mas excepciona expressamente o auxílio-transporte."
+       ]
+      },
+      {
+       "k": "C",
+       "v": "Incorreta",
+       "p": [
+        "Fundamento: arts. 9º, VI e parágrafo único, 12, IX, e 14 da Resolução TJSP nº 850/2021. As reuniões são previstas com o gestor da unidade ou a chefia imediata, não necessariamente com o magistrado."
+       ]
+      },
+      {
+       "k": "D",
+       "v": "Incorreta",
+       "p": [
+        "Fundamento: art. 10, § 1º, da Resolução TJSP nº 850/2021. O prazo previsto é de até 10 dias úteis, e não 15 dias úteis."
+       ]
+      },
+      {
+       "k": "E",
+       "v": "Correta",
+       "p": [
+        "Fundamento: art. 12, XI, da Resolução TJSP nº 850/2021. A alternativa reproduz o dever do servidor em teletrabalho de não manter contato com partes ou advogados sem ciência do gestor, prévia se possível ou posterior na impossibilidade."
+       ]
+      }
+     ]
+    },
+    {
+     "n": 23,
+     "materia": "legislacao-interna",
+     "secao": "Resoluções do TJSP",
+     "enun": [
+      "A Resolução TJSP nº 963/2025 dispõe sobre a governança e utilização do sistema eproc nas unidades do Poder Judiciário do Estado de São Paulo. A partir do disposto na resolução, é correto afirmar que:"
+     ],
+     "alts": {
+      "A": "São considerados usuários internos do eproc peritos e intérpretes que atuem no processo.",
+      "B": "O credenciamento dos usuários internos será efetuado pela Secretaria de Governança de Sistemas — SGS quanto aos servidores com perfil de gestor do sistema.",
+      "C": "A atribuição de perfil no sistema equivale ao reconhecimento de cargo ou função no âmbito do Tribunal.",
+      "D": "A desabilitação de acesso do usuário externo deverá ser feita exclusivamente pelo gerente responsável por seu credenciamento, sob pena de responsabilidade.",
+      "E": "Se houver substituição de usuário interno com perfil de gestor, o substituto deverá descredenciar o perfil anterior e, em seguida, habilitar o próprio perfil."
+     },
+     "gab": "B",
+     "base": "Res. TJSP 963/2025, art. 16, I",
+     "refs": [
+      "Res. 963/25, art. 16"
+     ],
+     "fund": [
+      {
+       "k": "A",
+       "v": "Incorreta",
+       "p": [
+        "Fundamento: art. 15, I e II, da Resolução TJSP nº 963/2025. Peritos e intérpretes são classificados como usuários externos. Usuários internos incluem magistrados, servidores, estagiários e outras categorias autorizadas pelo Tribunal."
+       ]
+      },
+      {
+       "k": "B",
+       "v": "Correta",
+       "p": [
+        "Fundamento: art. 16, I, da Resolução TJSP nº 963/2025. A SGS credencia os servidores com perfil de gestor do sistema. Para os demais usuários internos, o credenciamento cabe à chefia que possua perfil de gestor, conforme o inciso II."
+       ]
+      },
+      {
+       "k": "C",
+       "v": "Incorreta",
+       "p": [
+        "Fundamento: art. 16, § 3º, da Resolução TJSP nº 963/2025. A atribuição de perfil serve exclusivamente para permitir acesso às funcionalidades correspondentes e não equivale ao reconhecimento de cargo ou função."
+       ]
+      },
+      {
+       "k": "D",
+       "v": "Incorreta",
+       "p": [
+        "Fundamento: arts. 16 e 17 da Resolução TJSP nº 963/2025. A alternativa atribui ao gestor interno uma competência exclusiva relativa a usuários externos que não decorre dos dispositivos citados; o credenciamento de usuários externos é objeto de regulamentação própria da Presidência."
+       ]
+      },
+      {
+       "k": "E",
+       "v": "Incorreta",
+       "p": [
+        "Fundamento: art. 16, § 2º, da Resolução TJSP nº 963/2025. A resolução determina que o gestor substituído promova o credenciamento e a habilitação de seu substituto nas funcionalidades de gerência; não atribui ao substituto a sequência descrita."
+       ]
+      }
+     ]
+    },
+    {
+     "n": 24,
+     "materia": "legislacao-interna",
+     "secao": "Lei Complementar Estadual nº 1.111/2010",
+     "enun": [
+      "Considere o disposto na Lei Complementar estadual nº 1.111/2010 e analise as afirmações:"
+     ],
+     "itens": [
+      [
+       "I",
+       "O servidor nomeado para cargo de provimento efetivo ficará sujeito a estágio probatório pelo período de 24 (vinte e quatro) meses."
+      ],
+      [
+       "II",
+       "Poderá participar do processo de progressão o servidor que tenha cumprido, no mesmo cargo efetivo e grau, o interstício mínimo de um ano de efetivo exercício."
+      ],
+      [
+       "III",
+       "O interstício para progressão será interrompido quando o servidor estiver afastado para exercer cargo ou função de natureza diversa daquela que ocupa, inclusive quando nomeado para cargo em comissão."
+      ],
+      [
+       "IV",
+       "Em relação à progressão, o servidor poderá interpor recurso ao Comitê de Recursos Humanos no prazo máximo de trinta dias corridos."
+      ]
+     ],
+     "cmd": [
+      "Estão corretas:"
+     ],
+     "alts": {
+      "A": "II e IV.",
+      "B": "I, II e III.",
+      "C": "I, III e IV.",
+      "D": "I e IV.",
+      "E": "II e III."
+     },
+     "gab": "A",
+     "gabNota": "estão corretas as afirmações II e IV",
+     "base": "LC 1.111/2010, arts. 14, I, e 18",
+     "refs": [
+      "LC 1.111/10, art. 14",
+      "LC 1.111/10, art. 18"
+     ],
+     "fund": [
+      {
+       "k": "I",
+       "v": "Incorreta",
+       "p": [
+        "Fundamento: art. 11 da LC estadual nº 1.111/2010. O estágio probatório é de 36 meses, e não de 24."
+       ]
+      },
+      {
+       "k": "II",
+       "v": "Correta",
+       "p": [
+        "Fundamento: art. 14, I, da LC estadual nº 1.111/2010. O inciso I do art. 14 passou a prever interstício de um ano por alteração da LC nº 1.217/2013."
+       ]
+      },
+      {
+       "k": "III",
+       "v": "Incorreta",
+       "p": [
+        "Fundamento: art. 17, II, da LC estadual nº 1.111/2010. O dispositivo excepciona expressamente a nomeação para cargo em comissão da interrupção do interstício."
+       ]
+      },
+      {
+       "k": "IV",
+       "v": "Correta",
+       "p": [
+        "Fundamento: art. 18 da LC estadual nº 1.111/2010. O art. 18 prevê recurso em 30 dias corridos."
+       ]
+      }
+     ],
+     "obs": [
+      "Por isso, a resposta é a alternativa (A) II e IV. As alternativas B, C, D e E incluem a afirmação I ou a III, que são falsas."
+     ]
+    },
+    {
+     "n": 25,
+     "materia": "estatuto-10261",
+     "secao": "Estatuto dos Funcionários Públicos Civis do Estado de SP (Lei nº 10.261/1968)",
+     "enun": [
+      "De acordo com a Lei Estadual nº 10.261/1968, um candidato aprovado em concurso público foi nomeado para cargo efetivo da Administração Pública Estadual. Considerando as disposições legais relativas à posse, assinale a alternativa correta:"
+     ],
+     "alts": {
+      "A": "A posse deverá ocorrer no prazo de 15 dias, contados da homologação do concurso.",
+      "B": "A posse poderá ocorrer no prazo de 30 dias, contados da publicação do ato de provimento, podendo esse prazo ser prorrogado por mais 30 dias, a requerimento do interessado.",
+      "C": "A posse deverá ocorrer obrigatoriamente no prazo de 60 dias, sem possibilidade de prorrogação.",
+      "D": "A posse poderá ser realizada exclusivamente pelo próprio candidato, sendo vedada a utilização de procuração.",
+      "E": "Caso a posse não ocorra no prazo legal, o candidato poderá assumir o exercício normalmente, desde que justifique o atraso."
+     },
+     "gab": "B",
+     "base": "Lei 10.261/1968, art. 52, caput e § 1º",
+     "refs": [
+      "Lei 10.261/68, art. 52"
+     ],
+     "fund": [
+      {
+       "k": "A",
+       "v": "Incorreta",
+       "p": [
+        "Fundamento: art. 52, caput, da Lei estadual nº 10.261/1968. O prazo é de 30 dias e começa na publicação do ato de provimento, não da homologação do concurso."
+       ]
+      },
+      {
+       "k": "B",
+       "v": "Correta",
+       "p": [
+        "Fundamento: art. 52, caput e § 1º, da Lei estadual nº 10.261/1968. A alternativa reproduz a regra legal: prazo de 30 dias, prorrogável por mais 30 dias a requerimento do interessado."
+       ]
+      },
+      {
+       "k": "C",
+       "v": "Incorreta",
+       "p": [
+        "Fundamento: art. 52, caput e § 1º, da Lei estadual nº 10.261/1968. O prazo inicial é de 30 dias, com possibilidade de prorrogação por mais 30 dias."
+       ]
+      },
+      {
+       "k": "D",
+       "v": "Incorreta",
+       "p": [
+        "Fundamento: art. 50 da Lei estadual nº 10.261/1968. A lei admite posse por procuração quando o funcionário estiver ausente do Estado em comissão do Governo ou em casos especiais, a critério da autoridade competente."
+       ]
+      },
+      {
+       "k": "E",
+       "v": "Incorreta",
+       "p": [
+        "Fundamento: art. 52, § 3º, da Lei estadual nº 10.261/1968. Se a posse não ocorrer no prazo legal, o ato de provimento será tornado sem efeito."
+       ]
+      }
+     ]
+    },
+    {
+     "n": 26,
+     "materia": "estatuto-10261",
+     "secao": "Estatuto dos Funcionários Públicos Civis do Estado de SP (Lei nº 10.261/1968)",
+     "enun": [
+      "Nos termos do Estatuto dos Funcionários Públicos Civis do Estado de São Paulo, a acumulação remunerada de cargos públicos é, em regra, proibida, admitindo-se exceções. Assinale a alternativa que apresenta hipótese expressamente prevista pela Lei nº 10.261/1968:"
+     ],
+     "alts": {
+      "A": "A acumulação de dois cargos administrativos, desde que exista compatibilidade de horários.",
+      "B": "A acumulação de um cargo técnico com dois cargos de professor.",
+      "C": "A acumulação de dois cargos de professor, desde que haja correlação de matérias e compatibilidade de horários.",
+      "D": "A acumulação de dois cargos públicos de qualquer natureza, desde que um deles seja exercido em período noturno.",
+      "E": "A acumulação de um cargo administrativo com outro cargo administrativo, desde que não haja prejuízo ao serviço público."
+     },
+     "gab": "C",
+     "base": "Lei 10.261/1968, art. 171, II e § 1º",
+     "refs": [
+      "Lei 10.261/68, art. 171"
+     ],
+     "fund": [
+      {
+       "k": "A",
+       "v": "Incorreta",
+       "p": [
+        "Fundamento: art. 171 da Lei estadual nº 10.261/1968. Dois cargos administrativos não constituem hipótese geral de acumulação permitida. A compatibilidade de horários, isoladamente, não basta."
+       ]
+      },
+      {
+       "k": "B",
+       "v": "Incorreta",
+       "p": [
+        "Fundamento: art. 171 da Lei estadual nº 10.261/1968. A lei não autoriza a acumulação de três cargos nessa configuração."
+       ]
+      },
+      {
+       "k": "C",
+       "v": "Correta",
+       "p": [
+        "Fundamento: art. 171, II e § 1º, da Lei estadual nº 10.261/1968. A acumulação de dois cargos de professor está prevista, observadas a correlação de matérias e a compatibilidade de horários."
+       ]
+      },
+      {
+       "k": "D",
+       "v": "Incorreta",
+       "p": [
+        "Fundamento: art. 171 da Lei estadual nº 10.261/1968. O trabalho noturno não constitui exceção legal à proibição de acumulação."
+       ]
+      },
+      {
+       "k": "E",
+       "v": "Incorreta",
+       "p": [
+        "Fundamento: art. 171 da Lei estadual nº 10.261/1968. A ausência de prejuízo ao serviço não cria hipótese de acumulação não prevista em lei."
+       ]
+      }
+     ]
+    },
+    {
+     "n": 27,
+     "materia": "estatuto-10261",
+     "secao": "Estatuto dos Funcionários Públicos Civis do Estado de SP (Lei nº 10.261/1968)",
+     "enun": [
+      "Pedro é funcionário público do Estado de São Paulo e está sendo acusado da prática de infração administrativa que ensejará a apuração de seus atos e eventual responsabilização. Acerca do procedimento disciplinar, à luz da Lei Estadual nº 10.261/1968, assinale a resposta correta:"
+     ],
+     "alts": {
+      "A": "Independentemente da falta disciplinar a ser aplicada, o procedimento a que Pedro deverá ser submetido é de sindicância.",
+      "B": "Mesmo com a exoneração, Pedro poderá ter instaurada sindicância para apuração de sua conduta.",
+      "C": "O Controlador Geral do Estado, de forma concorrente, tem competência para determinar a instauração de sindicância para apurar a conduta de Pedro.",
+      "D": "Eventual processo administrativo instaurado contra Pedro deverá ser concluído em no máximo 90 dias contados da data de sua abertura.",
+      "E": "Não é previsto direito de defesa de Pedro caso a apuração seja feita por sindicância."
+     },
+     "gab": "C",
+     "base": "Lei 10.261/1968, art. 272 (LC 1.419/2024)",
+     "refs": [
+      "Lei 10.261/68, art. 272"
+     ],
+     "fund": [
+      {
+       "k": "A",
+       "v": "Incorreta",
+       "p": [
+        "Fundamento: arts. 269 e 270 da Lei estadual nº 10.261/1968. O procedimento depende da pena em tese aplicável. A sindicância é cabível para infrações sujeitas a repreensão, suspensão ou multa; infrações mais graves exigem processo administrativo."
+       ]
+      },
+      {
+       "k": "B",
+       "v": "Incorreta",
+       "p": [
+        "Fundamento: art. 269, parágrafo único, da Lei estadual nº 10.261/1968. A lei veda a instauração de sindicância contra funcionário que já tenha deixado de manter vínculo com a Administração, nas hipóteses previstas no dispositivo."
+       ]
+      },
+      {
+       "k": "C",
+       "v": "Correta",
+       "p": [
+        "Fundamento: art. 272, caput, da Lei estadual nº 10.261/1968, com redação da LC nº 1.419/2024. O art. 272 atribui competência às autoridades indicadas no art. 260 e, concorrentemente, ao Controlador Geral do Estado para determinar a instauração de sindicância."
+       ]
+      },
+      {
+       "k": "D",
+       "v": "Incorreta",
+       "p": [
+        "Fundamento: art. 277 da Lei estadual nº 10.261/1968. O prazo legal de 90 dias é contado da citação do acusado, e não da data de abertura do processo."
+       ]
+      },
+      {
+       "k": "E",
+       "v": "Incorreta",
+       "p": [
+        "Fundamento: arts. 268 e 273 da Lei estadual nº 10.261/1968. A sindicância observa as regras do processo administrativo com as modificações legais e deve respeitar o contraditório e a ampla defesa, conforme a natureza da apuração."
+       ]
+      }
+     ]
+    },
+    {
+     "n": 28,
+     "materia": "improbidade",
+     "secao": "Lei de Improbidade Administrativa (Lei nº 8.429/1992)",
+     "enun": [
+      "Considerando a Lei nº 8.429/1992 e o atual entendimento jurisprudencial à luz da Constituição Federal, assinale a alternativa correta."
+     ],
+     "alts": {
+      "A": "A ação para aplicar as sanções da Lei de Improbidade prescreve em 5 anos, contados do término do exercício do mandato, do cargo em comissão ou da função de confiança.",
+      "B": "Interrompida a prescrição, o prazo volta a correr do dia da interrupção, pela metade do prazo previsto no caput do art. 23.",
+      "C": "A legitimidade para propor a ação de improbidade é exclusiva do Ministério Público. A pessoa jurídica interessada pode apenas intervir no processo como assistente.",
+      "D": "É constitucional a opção do legislador por um rol taxativo de condutas que configuram ato de improbidade por violação aos princípios da Administração Pública.",
+      "E": "A suspensão dos direitos políticos, a perda do cargo e a indisponibilidade de bens só se aplicam após o trânsito em julgado da sentença condenatória."
+     },
+     "gab": "D",
+     "base": "Lei 8.429/1992, art. 11 — STF, ADIs 7.156 e 7.236 (01/07/2026)",
+     "refs": [
+      "Lei 8.429/92, art. 11"
+     ],
+     "fund": [
+      {
+       "k": "A",
+       "v": "Incorreta",
+       "p": [
+        "Essa era a regra antiga. Pelo art. 23, caput, a ação prescreve em 8 anos, contados da ocorrência do fato ou, nas infrações permanentes, do dia em que cessou a permanência."
+       ]
+      },
+      {
+       "k": "B",
+       "v": "Incorreta",
+       "p": [
+        "O texto do art. 23, § 5º ainda menciona “pela metade do prazo”, mas essa expressão caiu. O STF declarou inconstitucional a redução “pela metade do prazo”: o prazo recomeça integralmente, limitado a 20 anos."
+       ]
+      },
+      {
+       "k": "C",
+       "v": "Incorreta",
+       "p": [
+        "Essa era a redação original da Lei 14.230/2021. O STF (ADIs 7.042 e 7.043) a afastou porque a supressão da legitimidade ativa das pessoas jurídicas interessadas representa uma inconstitucional limitação ao amplo acesso à jurisdição. A legitimidade é concorrente e disjuntiva entre o Ministério Público e a pessoa jurídica interessada. O STF também entendeu que a legitimidade para firmar acordo de não persecução civil decorre da própria legitimidade para a ação, razão pela qual se estende às pessoas jurídicas interessadas."
+       ]
+      },
+      {
+       "k": "D",
+       "v": "Correta",
+       "p": [
+        "Depois da reforma, o caput do art. 11 exige que a conduta seja caracterizada por uma das condutas descritas em seus incisos, e os antigos incisos I e II, que eram genéricos, foram revogados. O STF considerou constitucional essa opção, por se tratar de escolha legislativa legítima."
+       ]
+      },
+      {
+       "k": "E",
+       "v": "Incorreta",
+       "p": [
+        "A indisponibilidade de bens é medida cautelar e pode ser requerida até mesmo antes da propositura da ação (em caráter antecedente) ou no curso dela. Apenas a perda da função pública e a suspensão dos direitos políticos dependem do trânsito em julgado da sentença condenatória (art. 20, caput)."
+       ]
+      }
+     ]
+    },
+    {
+     "n": 29,
+     "materia": "improbidade",
+     "secao": "Lei de Improbidade Administrativa (Lei nº 8.429/1992)",
+     "enun": [
+      "No Município de Santa Rita do Norte ocorreram as seguintes situações:",
+      "• Carlos, servidor efetivo, recusou-se a apresentar a declaração de imposto de renda dentro do prazo determinado.",
+      "• Mariana representou por ato de improbidade contra um agente público, sabendo que ele era inocente.",
+      "• Roberto, investigado por enriquecimento ilícito, morreu e deixou herança aos filhos.",
+      "• Fernanda, ré em ação de improbidade, estava destruindo documentos relevantes para o processo.",
+      "Com base na Lei nº 8.429/1992, assinale a alternativa correta."
+     ],
+     "alts": {
+      "A": "Carlos está sujeito à pena de suspensão de até 90 dias, sem prejuízo de outras sanções cabíveis.",
+      "B": "Mariana comete crime, punido com reclusão de 1 a 4 anos.",
+      "C": "Os herdeiros de Roberto respondem integralmente pela reparação do dano, inclusive com o próprio patrimônio, se a herança for insuficiente.",
+      "D": "Fernanda pode ser afastada do cargo por decisão judicial, sem prejuízo da remuneração, por até 90 dias, prorrogáveis uma única vez por igual prazo, mediante decisão motivada.",
+      "E": "Se a autoridade administrativa rejeitar uma representação por falta das formalidades legais, fica impedida a representação ao Ministério Público sobre os mesmos fatos."
+     },
+     "gab": "D",
+     "base": "Lei 8.429/1992, art. 20, §§ 1º e 2º",
+     "refs": [
+      "Lei 8.429/92, art. 20"
+     ],
+     "fund": [
+      {
+       "k": "A",
+       "v": "Incorreta",
+       "p": [
+        "Pelo art. 13, § 3º, quem se recusa a apresentar a declaração no prazo, ou presta declaração falsa, está sujeito à pena de demissão."
+       ]
+      },
+      {
+       "k": "B",
+       "v": "Incorreta",
+       "p": [
+        "A conduta é crime (art. 19), mas a pena é de detenção de 6 a 10 meses e multa. Além disso, o parágrafo único sujeita o denunciante a indenizar o denunciado pelos danos materiais, morais ou à imagem que houver causado."
+       ]
+      },
+      {
+       "k": "C",
+       "v": "Incorreta",
+       "p": [
+        "Pelo art. 8º, o sucessor ou herdeiro só é obrigado a reparar o dano até o limite do valor da herança ou do patrimônio transferido."
+       ]
+      },
+      {
+       "k": "D",
+       "v": "Correta",
+       "p": [
+        "Pelo art. 20, § 1º, a autoridade judicial pode afastar o agente sem prejuízo da remuneração quando a medida for necessária à instrução processual ou para evitar a iminente prática de novos ilícitos. A destruição de documentos atrapalha a instrução. Pelo § 2º, o afastamento dura até 90 dias, prorrogáveis uma única vez por igual prazo, mediante decisão motivada."
+       ]
+      },
+      {
+       "k": "E",
+       "v": "Incorreta",
+       "p": [
+        "Pelo art. 14, § 2º, a rejeição da representação pela autoridade administrativa não impede a representação ao Ministério Público. Lembre ainda que, pelo caput, qualquer pessoa pode representar."
+       ]
+      }
+     ]
+    },
+    {
+     "n": 30,
+     "materia": "improbidade",
+     "secao": "Lei de Improbidade Administrativa (Lei nº 8.429/1992)",
+     "enun": [
+      "Considere as seguintes afirmações sobre o acordo de não persecução civil previsto na Lei nº 8.429/1992:"
+     ],
+     "itens": [
+      [
+       "I",
+       "O acordo só pode ser celebrado antes do ajuizamento da ação de improbidade, durante a investigação do ilícito."
+      ],
+      [
+       "II",
+       "Do acordo devem resultar, no mínimo, o integral ressarcimento do dano e a reversão à pessoa jurídica lesada da vantagem indevida obtida, ainda que oriunda de agentes privados."
+      ],
+      [
+       "III",
+       "A homologação judicial do acordo só é exigida quando ele for celebrado depois do ajuizamento da ação de improbidade."
+      ],
+      [
+       "IV",
+       "Se o acordo for descumprido, o investigado ou demandado fica impedido de celebrar novo acordo pelo prazo de 3 anos, contado do conhecimento do descumprimento pelo Ministério Público."
+      ]
+     ],
+     "cmd": [
+      "Está correto o que se afirma em"
+     ],
+     "alts": {
+      "A": "I, apenas.",
+      "B": "II, apenas.",
+      "C": "III, apenas.",
+      "D": "IV, apenas.",
+      "E": "I e II, apenas."
+     },
+     "gab": "B",
+     "gabNota": "somente a assertiva II está correta",
+     "base": "Lei 8.429/1992, art. 17-B, I e II",
+     "refs": [
+      "Lei 8.429/92, art. 17-B"
+     ],
+     "fund": [
+      {
+       "k": "I",
+       "v": "Incorreta",
+       "p": [
+        "Pelo art. 17-B, § 4º, o acordo pode ser celebrado no curso da investigação, no curso da ação de improbidade ou até no momento da execução da sentença condenatória."
+       ]
+      },
+      {
+       "k": "II",
+       "v": "Correta",
+       "p": [
+        "A assertiva reproduz os resultados mínimos do acordo previstos no art. 17-B, I e II: o integral ressarcimento do dano e a reversão da vantagem indevida à pessoa jurídica lesada, ainda que oriunda de agentes privados."
+       ]
+      },
+      {
+       "k": "III",
+       "v": "Incorreta",
+       "p": [
+        "Pelo art. 17-B, § 1º, III, a homologação judicial é exigida independentemente de o acordo ocorrer antes ou depois do ajuizamento da ação. O momento do acordo importa para outra exigência: a aprovação pelo órgão do Ministério Público competente para apreciar as promoções de arquivamento, que só é necessária quando o acordo é anterior à ação (inciso II)."
+       ]
+      },
+      {
+       "k": "IV",
+       "v": "Incorreta",
+       "p": [
+        "Pelo art. 17-B, § 7º, o impedimento é de 5 anos, e não de 3."
+       ]
+      }
+     ]
+    },
+    {
+     "n": 31,
+     "materia": "pcd-13146",
+     "secao": "Estatuto da Pessoa com Deficiência (Lei nº 13.146/2015)",
+     "enun": [
+      "Analinda tem deficiência oculta e usa o cordão de fita com desenhos de girassóis. Ela é autora de uma ação judicial e costuma ir ao fórum acompanhada de Tião Ajudante, seu atendente pessoal. Analinda também se inscreveu no concurso de escrevente do Tribunal de Justiça e decidiu disputar as vagas de ampla concorrência, sem usar a reserva de vagas para pessoas com deficiência. O concurso é organizado por uma empresa privada contratada pelo Tribunal.",
+      "Com base na Lei nº 13.146/2015, assinale a alternativa correta."
+     ],
+     "alts": {
+      "A": "Como usa o cordão de girassóis, símbolo nacional de identificação de pessoas com deficiências ocultas, Analinda está dispensada de apresentar documento que comprove a deficiência, ainda que o atendente ou a autoridade competente o solicite.",
+      "B": "Tião Ajudante, por ser atendente pessoal de Analinda, também tem direito à prioridade na tramitação processual e nos procedimentos judiciais em que ela for parte, em todos os atos e diligências.",
+      "C": "Analinda pode disputar as vagas de ampla concorrência, porque a pessoa com deficiência não está obrigada a usufruir dos benefícios decorrentes de ação afirmativa.",
+      "D": "Se Analinda precisar de atendimento em serviço de emergência, público ou privado, terá prioridade absoluta, independentemente dos protocolos de atendimento médico.",
+      "E": "A empresa privada que organiza o concurso não está obrigada a observar o Estatuto da Pessoa com Deficiência, cujas regras de acessibilidade valem apenas para a Administração Pública e para os processos seletivos que ela própria realiza."
+     },
+     "gab": "C",
+     "base": "Lei 13.146/2015, art. 4º, § 2º",
+     "refs": [
+      "Lei 13.146/15, art. 4º"
+     ],
+     "fund": [
+      {
+       "k": "A",
+       "v": "Incorreta",
+       "p": [
+        "O cordão de girassóis está no art. 2º-A, incluído pela Lei 14.624/2023. Pelo § 1º, o uso do símbolo é opcional, e a falta dele não prejudica direitos. Pelo § 2º, porém, a utilização do símbolo não dispensa a apresentação de documento comprobatório da deficiência, se o atendente ou a autoridade competente o solicitar."
+       ]
+      },
+      {
+       "k": "B",
+       "v": "Incorreta",
+       "p": [
+        "Pelo art. 9º, § 1º, a prioridade se estende ao acompanhante ou ao atendente pessoal, exceto em duas hipóteses:",
+        "• o recebimento de restituição de imposto de renda (inciso VI);",
+        "• a tramitação processual e os procedimentos judiciais e administrativos (inciso VII).",
+        "São justamente os dois casos em que o direito é pessoal da pessoa com deficiência, por envolverem o patrimônio ou o processo dela."
+       ]
+      },
+      {
+       "k": "C",
+       "v": "Correta",
+       "p": [
+        "A alternativa reproduz o art. 4º, § 2º: a pessoa com deficiência não está obrigada à fruição de benefícios decorrentes de ação afirmativa. A reserva de vagas é um direito de Analinda, e não uma imposição. Ela pode abrir mão desse benefício e disputar as vagas de ampla concorrência."
+       ]
+      },
+      {
+       "k": "D",
+       "v": "Incorreta",
+       "p": [
+        "Pelo art. 9º, § 2º, nos serviços de emergência públicos e privados, a prioridade é condicionada aos protocolos de atendimento médico. Assim, um paciente sem deficiência em estado mais grave pode ser atendido antes."
+       ]
+      },
+      {
+       "k": "E",
+       "v": "Incorreta",
+       "p": [
+        "Pelo art. 38, a entidade contratada para realizar processo seletivo público ou privado para cargo, função ou emprego está obrigada a observar o Estatuto e as demais normas de acessibilidade vigentes. O fato de a organizadora ser uma empresa privada não a dispensa dessas regras."
+       ]
+      }
+     ]
+    }
+   ]
+  }
  ]
 }</script>
 <script id="app-code">
@@ -2484,6 +4809,7 @@
 
   /* ---------- dados ---------- */
   var SUBJECTS = [];
+  var SIMULADOS = null;         // "simulados" do JSON (tela Questões de Simulados)
   var SHARED_KEY = new Map();   // tema compartilhado → chave em data.shared
   var baselineJSON = "";        // última versão salva (para "Descartar")
 
@@ -2499,6 +4825,7 @@
       s.temas.forEach(function(t){ if (!Array.isArray(t.items)) t.items = []; });
     });
     SUBJECTS = d.subjects || [];
+    SIMULADOS = Array.isArray(d.simulados) ? d.simulados : null;
   }
 
   function serializeData(){
@@ -2519,7 +4846,9 @@
         })
       };
     });
-    return JSON.stringify({ version: 1, shared: shared, subjects: subjects }, null, 1);
+    var out = { version: 1, shared: shared, subjects: subjects };
+    if (SIMULADOS) out.simulados = SIMULADOS;
+    return JSON.stringify(out, null, 1);
   }
 
   function buildDocument(){
@@ -2834,6 +5163,7 @@
     var subject = currentSubject;
     if (!subject) return;
     if (subject === VIDEOS_VIEW){ renderVideos(); updateSavebar(); return; }
+    if (subject === SIM_VIEW){ renderSim(); updateSavebar(); return; }
     temasEl.innerHTML = '';
     subject.temas.forEach(function(tema, ti){
       var details = document.createElement('details');
@@ -2967,17 +5297,565 @@
     }
   }, true);
 
+  /* ---------- Questões de Simulados ----------
+     Tela própria (como "Todos os Vídeos"): não é matéria e não tem edição. Os simulados ficam no JSON
+     (#app-data → "simulados") e as questões aparecem NA ORDEM DO SIMULADO. Filtros: simulado e matéria.
+     Funções iguais às páginas de questões (Modelo Pagina): Estudo Rápido, temporizador 2/3/4 min com relógio
+     flutuante, placar e barra de progresso, Reiniciar estudo com confirmação, Responder/Pular/Ocultar (com
+     Desfazer e lista de Ocultas), atalhos de teclado (A–E e Enter), gabarito com fundamentação de todas as
+     alternativas e modo Estatísticas (desempenho por matéria e dispositivos cobrados, com as questões). */
+  var SIM_VIEW = {
+    id: 'questoes-simulados', num: '', name: 'Questões de Simulados', temas: [],
+    note: 'Questões dos simulados na ordem da prova, com gabarito e fundamentação comentada. Escolha abaixo o simulado e a matéria.'
+  };
+  var QS_KEY = 'tjsp-revisao-simulados-v1';
+  var QS_LET = ['A', 'B', 'C', 'D', 'E'];
+  var qsSelected = null;   // alternativa marcada (ainda não respondida)
+  var QS_ICON = {
+    clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2h5M12 2v3"/></svg>'
+  };
+
+  function qsLoad(){ try { return JSON.parse(localStorage.getItem(QS_KEY)) || {}; } catch (e) { return {}; } }
+  var QS = qsLoad();
+  function qsSave(){ try { localStorage.setItem(QS_KEY, JSON.stringify(QS)); } catch (e) {} }
+  function qsState(){
+    if (!QS.answered) QS.answered = {};
+    if (!QS.hidden) QS.hidden = {};
+    if (!QS.statsOpen) QS.statsOpen = {};
+    if (!QS.timer || [2, 3, 4].indexOf(QS.timer.min) < 0) QS.timer = { on: !!(QS.timer || {}).on, min: 2 };
+    return QS;
+  }
+
+  /* todas as questões, na ordem: simulado (como estão no JSON) → número da questão */
+  var QS_ALL = [], QS_BY_ID = {};
+  function qsBuild(){
+    QS_ALL = []; QS_BY_ID = {};
+    (SIMULADOS || []).forEach(function(sim, si){
+      (sim.questoes || []).forEach(function(q){
+        var o = { id: sim.id + ':' + q.n, sim: sim, si: si, q: q, n: q.n };
+        QS_ALL.push(o); QS_BY_ID[o.id] = o;
+      });
+    });
+    var norm = function(o){ return (o.q.enun.join(' ') + '|' + QS_LET.map(function(l){ return o.q.alts[l] || ''; }).join('|'))
+      .normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9|]/g, ''); };
+    var groups = {};
+    QS_ALL.forEach(function(o){ var k = norm(o); (groups[k] = groups[k] || []).push(o); });
+    QS_ALL.forEach(function(o){ o.rep = groups[norm(o)].filter(function(x){ return x !== o; }); });
+  }
+  function qsSubjectName(id, fallback){
+    var s = SUBJECTS.filter(function(x){ return x.id === id; })[0];
+    return s ? s.name : (fallback || id);
+  }
+  function qsSimOf(){ var s = qsState(); return (SIMULADOS || []).some(function(x){ return x.id === s.sim; }) ? s.sim : ''; }
+  function qsMatOf(){ var s = qsState(); return QS_ALL.some(function(o){ return o.q.materia === s.mat && (!qsSimOf() || o.sim.id === qsSimOf()); }) ? s.mat : ''; }
+  function qsScoped(){
+    var sim = qsSimOf(), mat = qsMatOf();
+    return QS_ALL.filter(function(o){ return (!sim || o.sim.id === sim) && (!mat || o.q.materia === mat); });
+  }
+  function qsVisible(){ var h = qsState().hidden; return qsScoped().filter(function(o){ return !h[o.id]; }); }
+  function qsHiddenList(){ var h = qsState().hidden; return qsScoped().filter(function(o){ return h[o.id]; }); }
+  function qsIsStats(){ return qsState().mode === 'stats'; }
+  function qsMulti(){ return !qsSimOf() && (SIMULADOS || []).length > 1; }
+  function qsLabel(o){ return (qsMulti() ? (o.sim.curto || o.sim.nome) + ' · ' : '') + 'Questão ' + o.n; }
+
+  /* próxima questão pendente, na ordem do simulado, depois de "after" (volta ao início se preciso) */
+  function qsPickNext(afterId){
+    var s = qsState(), vis = qsVisible();
+    var pend = vis.filter(function(o){ return !s.answered[o.id]; });
+    if (!pend.length){ s.cur = null; s.wrong = null; qsSave(); return null; }
+    var pick = pend[0];
+    if (afterId){
+      var ai = QS_ALL.indexOf(QS_BY_ID[afterId]);
+      var later = pend.filter(function(o){ return QS_ALL.indexOf(o) > ai; });
+      if (later.length) pick = later[0];
+    }
+    s.cur = pick.id; s.active = null; s.wrong = null; qsSave();
+    return pick;
+  }
+  function qsWrongFor(o){
+    var s = qsState(), q = o.q;
+    if (!s.wrong || !q.alts[s.wrong] || s.wrong === q.gab){
+      var w = QS_LET.filter(function(l){ return q.alts[l] && l !== q.gab; });
+      s.wrong = w[Math.floor(Math.random() * w.length)]; qsSave();
+    }
+    return s.wrong;
+  }
+
+  /* texto: parágrafos; linhas que começam com "• " viram lista */
+  function qsParas(arr, firstPrefix){
+    var h = '', ul = null;
+    (arr || []).forEach(function(p, i){
+      var pre = (i === 0 && firstPrefix) ? firstPrefix : '';
+      if (/^•\s/.test(p)){ ul = (ul || '') + '<li>' + pre + esc(p.replace(/^•\s*/, '')) + '</li>'; return; }
+      if (ul !== null){ h += '<ul>' + ul + '</ul>'; ul = null; }
+      h += '<p>' + pre + esc(p) + '</p>';
+    });
+    if (ul !== null) h += '<ul>' + ul + '</ul>';
+    return h;
+  }
+  function qsTable(t){
+    if (!t) return '';
+    return '<div class="qs-tblwrap"><table class="qs-tbl"><caption>' + esc(t.titulo || '') + '</caption><thead><tr>' +
+      t.cols.map(function(c){ return '<th>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      t.rows.map(function(r){ return '<tr>' + r.map(function(c){ return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>'; }).join('') +
+      '</tbody></table></div>';
+  }
+  function qsSame(a, b){ var f = function(x){ return String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); }; return f(a) === f(b); }
+  function qsVerdict(v){ return '<span class="v ' + (v === 'Correta' ? 'ok' : 'no') + '">' + esc(v) + '.</span> '; }
+
+  /* ---------- tela ---------- */
+  function renderSim(){
+    qsBuild();
+    var s = qsState();
+    var nSims = (SIMULADOS || []).length;
+    crumbIndex.textContent = plural(nSims, 'simulado', 'simulados') + ' · ' + plural(QS_ALL.length, 'questão', 'questões');
+    if (!QS_ALL.length){
+      temasEl.innerHTML = '<div class="tema-empty">' + ITEM_ICONS.list + '<div class="tema-empty-text"><strong>Nenhum simulado cadastrado ainda</strong>' +
+        'Os simulados resolvidos aqui no Claude aparecem nesta tela, com as questões na ordem da prova.</div></div>';
+      return;
+    }
+    var simId = qsSimOf(), matId = qsMatOf();
+    var inSim = QS_ALL.filter(function(o){ return !simId || o.sim.id === simId; });
+    var mats = [];
+    SUBJECTS.forEach(function(sb){
+      var n = inSim.filter(function(o){ return o.q.materia === sb.id; }).length;
+      if (n) mats.push({ id: sb.id, name: sb.name, n: n });
+    });
+    inSim.forEach(function(o){   // matéria que não existe no menu (segurança)
+      if (!mats.some(function(m){ return m.id === o.q.materia; })) mats.push({ id: o.q.materia, name: o.q.secao, n: inSim.filter(function(x){ return x.q.materia === o.q.materia; }).length });
+    });
+    var nScope = qsScoped().length;
+    var stats = qsIsStats();
+    temasEl.innerHTML =
+      '<div class="qs' + (stats ? ' statsmode' : '') + '" id="qsRoot">' +
+        '<div class="qs-toolbar">' +
+          '<div class="qs-filters">' +
+            '<label class="qs-field"><span>Simulado</span><select id="qsSim">' +
+              (nSims > 1 ? '<option value="">Todos os simulados (' + QS_ALL.length + ')</option>' : '') +
+              (SIMULADOS || []).map(function(x){ return '<option value="' + esc(x.id) + '"' + (x.id === simId || nSims === 1 ? ' selected' : '') + '>' + esc(x.nome) + ' (' + (x.questoes || []).length + ')</option>'; }).join('') +
+            '</select></label>' +
+            '<label class="qs-field"><span>Matéria</span><select id="qsMat"><option value="">Todas as matérias (' + inSim.length + ')</option>' +
+              mats.map(function(m){ return '<option value="' + esc(m.id) + '"' + (m.id === matId ? ' selected' : '') + '>' + esc(m.name) + ' (' + m.n + ')</option>'; }).join('') +
+            '</select></label>' +
+            '<span class="qs-fcount">' + plural(nScope, 'questão', 'questões') + ' nesse filtro</span>' +
+          '</div>' +
+          '<div class="qs-mrow"><div class="qs-seg" id="qsMode" role="group" aria-label="Modo"><button type="button" data-m="estudo">Ordem do simulado</button><button type="button" data-m="stats">Estatísticas</button></div></div>' +
+          '<div class="qs-opts qs-qonly">' +
+            '<label class="qs-switch" title="Mostra só a alternativa correta e uma errada, sorteada"><input type="checkbox" id="qsQuick"> Estudo Rápido</label>' +
+            '<div class="qs-timer"><label class="qs-switch" title="Conta o tempo de cada questão a partir do clique em Próxima questão"><input type="checkbox" id="qsTimer"> Temporizador</label>' +
+              '<div class="qs-seg sm" id="qsTmin" role="group" aria-label="Tempo por questão"><button type="button" data-m="2">2 min</button><button type="button" data-m="3">3 min</button><button type="button" data-m="4">4 min</button></div></div>' +
+            '<span class="qs-tstat" id="qsTstat" hidden></span>' +
+          '</div>' +
+          '<div class="qs-chips qs-qonly">' +
+            '<span class="qs-chip">Respondidas <b id="qsDone">0</b> de <b id="qsTotal">0</b></span>' +
+            '<span class="qs-chip">Acertos <b id="qsOk">0</b> <span id="qsPct"></span></span>' +
+            '<button type="button" class="qs-chip" id="qsHid" aria-expanded="false" title="Ver e restaurar as questões ocultas" hidden>Ocultas <b>0</b></button>' +
+          '</div>' +
+          '<button type="button" class="btn danger qs-reset qs-qonly" id="qsReset">Reiniciar estudo</button>' +
+          '<div class="qs-bar qs-qonly"><i id="qsBar"></i></div>' +
+          '<details class="qs-map qs-qonly" id="qsMap"' + ((s.mapClosed === undefined ? window.innerWidth < 720 : s.mapClosed) ? '' : ' open') + '><summary>' + CHEV_SVG + '<span id="qsMapSum">Mapa das questões</span></summary><div id="qsMapBody"></div></details>' +
+          '<div class="qs-hidelist qs-qonly" id="qsHideList" hidden></div>' +
+          '<div class="qs-confirm qs-qonly" id="qsConfirm" hidden><span id="qsConfirmMsg"></span>' +
+            '<button type="button" class="btn solid-danger" id="qsConfirmYes">Apagar registro</button><button type="button" class="btn" id="qsConfirmNo">Cancelar</button></div>' +
+        '</div>' +
+        '<div id="qsMain"></div>' +
+        '<footer class="qs-foot" id="qsFoot"></footer>' +
+      '</div>';
+    qsBind();
+    qsStats();
+    qsFooter();
+    if (stats) qsRenderStats(); else qsRenderQuestion();
+  }
+
+  function qsBind(){
+    var s = qsState();
+    $('qsSim').onchange = function(e){ qsStopTimer(); s.sim = e.target.value; qsFilterChanged(); };
+    $('qsMat').onchange = function(e){ qsStopTimer(); s.mat = e.target.value; qsFilterChanged(); };
+    Array.prototype.forEach.call($('qsMode').querySelectorAll('button'), function(b){
+      b.onclick = function(){ if ((s.mode || 'estudo') === b.dataset.m) return; qsStopTimer(); s.mode = b.dataset.m; qsSave(); qsSelected = null; renderSim(); };
+    });
+    $('qsQuick').onchange = function(e){ s.quick = e.target.checked; qsSave(); if (!(s.cur && s.answered[s.cur])) renderSim(); };
+    $('qsTimer').onchange = function(e){ s.timer.on = e.target.checked; qsSave(); if (!s.timer.on) qsStopTimer(); else qsTimerCtl(); };
+    Array.prototype.forEach.call($('qsTmin').querySelectorAll('button'), function(b){
+      b.onclick = function(){ s.timer.min = +b.dataset.m; qsSave(); qsTimerCtl(); };
+    });
+    $('qsHid').onclick = function(){ var box = $('qsHideList'); box.hidden = !box.hidden; if (!box.hidden) qsRenderHidden(); $('qsHid').setAttribute('aria-expanded', String(!box.hidden)); };
+    $('qsReset').onclick = function(){
+      var ids = qsScoped().map(function(o){ return o.id; }), n = ids.filter(function(id){ return s.answered[id]; }).length;
+      $('qsConfirmMsg').textContent = 'Apagar o registro de ' + plural(n, 'questão respondida', 'questões respondidas') + ' neste filtro (' + qsFilterText() + ')? As questões ocultas continuam ocultas.';
+      $('qsConfirm').hidden = false;
+    };
+    $('qsConfirmNo').onclick = function(){ $('qsConfirm').hidden = true; };
+    $('qsConfirmYes').onclick = function(){
+      qsStopTimer();
+      qsScoped().forEach(function(o){ delete s.answered[o.id]; });
+      s.cur = null; s.active = null; s.wrong = null; qsSave(); renderSim();
+    };
+    $('qsMap').addEventListener('toggle', function(){ s.mapClosed = !$('qsMap').open; qsSave(); });
+  }
+  function qsFilterText(){
+    var sim = qsSimOf(), mat = qsMatOf();
+    var one = sim ? SIMULADOS.filter(function(x){ return x.id === sim; })[0] : ((SIMULADOS || []).length === 1 ? SIMULADOS[0] : null);
+    var simName = one ? one.nome : 'todos os simulados';
+    return simName + ' · ' + (mat ? qsSubjectName(mat) : 'todas as matérias');
+  }
+  function qsFilterChanged(){
+    var s = qsState();
+    if (s.cur && !qsScoped().some(function(o){ return o.id === s.cur; })){ s.cur = null; s.active = null; s.wrong = null; }
+    qsSave(); qsSelected = null; renderSim();
+  }
+
+  function qsStats(){
+    var s = qsState(), vis = qsVisible();
+    var ans = vis.filter(function(o){ return s.answered[o.id]; });
+    var ok = ans.filter(function(o){ return s.answered[o.id].ok; }).length;
+    $('qsDone').textContent = ans.length; $('qsTotal').textContent = vis.length;
+    $('qsOk').textContent = ok; $('qsPct').textContent = ans.length ? '(' + Math.round(100 * ok / ans.length) + '%)' : '';
+    $('qsBar').style.width = vis.length ? (100 * ans.length / vis.length) + '%' : '0';
+    $('qsQuick').checked = !!s.quick;
+    var nh = qsHiddenList().length;
+    $('qsHid').hidden = !nh; $('qsHid').querySelector('b').textContent = nh;
+    if (!nh) $('qsHideList').hidden = true; else if (!$('qsHideList').hidden) qsRenderHidden();
+    $('qsHid').setAttribute('aria-expanded', String(!$('qsHideList').hidden));
+    Array.prototype.forEach.call($('qsMode').querySelectorAll('button'), function(b){
+      var on = b.dataset.m === (qsIsStats() ? 'stats' : 'estudo'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+    });
+    $('qsRoot').classList.toggle('statsmode', qsIsStats());
+    qsRenderMap();
+    qsTimerCtl();
+  }
+
+  function qsRenderMap(){
+    var s = qsState(), all = qsScoped();
+    var done = all.filter(function(o){ return s.answered[o.id] && !s.hidden[o.id]; }).length;
+    $('qsMapSum').textContent = 'Mapa das questões · ' + done + ' de ' + qsVisible().length + ' respondidas';
+    var groups = [];
+    all.forEach(function(o){
+      var last = groups[groups.length - 1];
+      if (!last || last.sim !== o.sim){ last = { sim: o.sim, list: [] }; groups.push(last); }
+      last.list.push(o);
+    });
+    $('qsMapBody').innerHTML = groups.map(function(g){
+      return '<div class="qs-map-grp">' + (groups.length > 1 ? '<h4>' + esc(g.sim.nome) + '</h4>' : '') + '<div class="qs-nums">' +
+        g.list.map(function(o){
+          var a = s.answered[o.id], cls = (a ? (a.ok ? 'ok' : 'no') : '') + (s.hidden[o.id] ? ' hid' : '') + (s.cur === o.id && !qsIsStats() ? ' cur' : '');
+          var tip = 'Questão ' + o.n + ' · ' + qsSubjectName(o.q.materia, o.q.secao) + (a ? (a.ok ? ' · acertou' : ' · errou') : '') + (s.hidden[o.id] ? ' · oculta' : '');
+          return '<button type="button" class="' + cls.trim() + '" data-qs="' + esc(o.id) + '" title="' + esc(tip) + '">' + o.n + '</button>';
+        }).join('') + '</div></div>';
+    }).join('') +
+      '<div class="qs-legend"><span><i class="ok"></i>acertou</span><span><i class="no"></i>errou</span><span><i></i>pendente</span><span><i class="cur"></i>questão aberta</span></div>';
+    Array.prototype.forEach.call($('qsMapBody').querySelectorAll('[data-qs]'), function(b){ b.onclick = function(){ qsOpen(b.dataset.qs); }; });
+  }
+
+  function qsRenderHidden(){
+    var box = $('qsHideList'), hs = qsHiddenList();
+    if (!hs.length){ box.hidden = true; return; }
+    box.innerHTML = '<h4>Questões ocultas neste filtro (' + hs.length + ')</h4>' + hs.map(function(o){
+      var st = o.q.enun.join(' ');
+      return '<div class="qs-hrow"><span><b>' + esc(qsLabel(o)) + '</b> · ' + esc(qsSubjectName(o.q.materia, o.q.secao)) + ' — ' + esc(st.length > 110 ? st.slice(0, 107) + '…' : st) + '</span>' +
+        '<button type="button" class="btn" data-un="' + esc(o.id) + '">Restaurar</button></div>';
+    }).join('') +
+      '<div class="qs-hfoot"><button type="button" class="btn" id="qsUnAll">Restaurar todas</button><span>As questões ocultas ficam registradas neste navegador e não contam no placar.</span></div>';
+    Array.prototype.forEach.call(box.querySelectorAll('[data-un]'), function(b){ b.onclick = function(){ qsUnhide(b.dataset.un, false); }; });
+    $('qsUnAll').onclick = function(){ var s = qsState(); hs.forEach(function(o){ delete s.hidden[o.id]; }); qsSave(); renderSim(); };
+  }
+  function qsHide(o){
+    var s = qsState(); s.hidden[o.id] = Date.now();
+    qsStopTimer();
+    if (s.cur === o.id){ s.cur = null; s.active = null; qsPickNext(o.id); }
+    qsSave(); qsSelected = null; renderSim();
+    if (!qsIsStats()) qsStartTimer();
+    var d = document.createElement('div'); d.className = 'qs-hidenote'; d.setAttribute('role', 'status');
+    d.innerHTML = '<span>' + esc(qsLabel(o)) + ' ocultada — não aparecerá mais nesta tela.</span><button type="button" class="qs-lnk">Desfazer</button>';
+    $('qsMain').insertBefore(d, $('qsMain').firstChild);
+    d.querySelector('button').onclick = function(){ qsUnhide(o.id, true); };
+    qsScrollTop();
+  }
+  function qsUnhide(id, show){
+    var s = qsState(); delete s.hidden[id];
+    if (show){ qsStopTimer(); s.cur = id; s.active = s.answered[id] ? id : null; s.mode = 'estudo'; qsSave(); renderSim(); return; }
+    qsSave(); renderSim();
+  }
+  function qsOpen(id){
+    if (!id || !QS_BY_ID[id]) return;
+    var s = qsState(); qsStopTimer();
+    if (s.hidden[id]){ qsUnhide(id, true); qsScrollTop(); return; }
+    s.mode = 'estudo'; s.cur = id; s.active = s.answered[id] ? id : null; s.wrong = null; qsSave(); qsSelected = null; renderSim();
+    var card = document.querySelector('#qsMain .qs-card');
+    if (card) card.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+  function qsScrollTop(){ var r = $('qsRoot'); if (r) r.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+
+  function qsRenderQuestion(){
+    var s = qsState(), main = $('qsMain');
+    $('qsConfirm').hidden = true;
+    var o = s.cur ? QS_BY_ID[s.cur] : null;
+    if (o && (s.hidden[o.id] || !qsScoped().some(function(x){ return x.id === o.id; }))) o = null;
+    if (o && s.answered[o.id] && s.active !== o.id) o = null;     // respondida e fechada: segue para a próxima
+    if (!o) o = qsPickNext(s.cur);
+    qsRenderMap();
+    if (!o){
+      var vis = qsVisible(), n = vis.length, ok = vis.filter(function(x){ return (s.answered[x.id] || {}).ok; }).length;
+      if (!qsScoped().length){ main.innerHTML = '<div class="qs-card qs-empty"><h2>Nenhuma questão neste filtro</h2><p>Escolha outro simulado ou outra matéria.</p></div>'; return; }
+      if (!n){ main.innerHTML = '<div class="qs-card qs-empty"><h2>Todas as questões deste filtro estão ocultas</h2><p>Clique em <b>Ocultas</b>, acima, para restaurar as que quiser rever.</p></div>'; return; }
+      main.innerHTML = '<div class="qs-card qs-empty"><h2>Você respondeu todas as ' + n + ' questões deste filtro</h2>' +
+        '<p>Acertos: <b>' + ok + '</b> de ' + n + ' (' + Math.round(100 * ok / n) + '%).</p>' +
+        '<p>Veja o desempenho por matéria em <b>Estatísticas</b>, clique num número do <b>Mapa das questões</b> para rever uma questão, ou use <b>Reiniciar estudo</b> para começar de novo.</p></div>';
+      return;
+    }
+    var q = o.q, done = s.answered[o.id];
+    var alts = QS_LET.filter(function(l){ return q.alts[l]; });
+    var quick = done ? done.q : s.quick;
+    if (quick){ var w = done ? done.w : qsWrongFor(o); alts = alts.filter(function(l){ return l === q.gab || l === w; }); }
+    var stem = qsParas(q.enun) +
+      (q.itens || []).map(function(it){ return '<p class="item"><b>' + esc(it[0]) + '.</b>' + esc(it[1]) + '</p>'; }).join('') +
+      qsParas(q.cmd);
+    var rep = o.rep && o.rep.length ? '<div class="qs-note">Questão repetida — também aparece em: ' + esc(o.rep.map(function(x){ return x.sim.nome + ', questão ' + x.n; }).join('; ')) + '.</div>' : '';
+    main.innerHTML = '<article class="qs-card" aria-live="polite">' +
+      '<div class="qs-qhead"><span class="qs-qnum">Questão ' + q.n + '</span><span class="qs-tag s">' + esc(qsSubjectName(q.materia, q.secao)) + '</span><span class="qs-qorig">' + esc(o.sim.nome) + '</span></div>' +
+      (qsSame(q.secao, qsSubjectName(q.materia, q.secao)) ? '' : '<div class="qs-meta">' + esc(q.secao) + '</div>') + rep +
+      '<div class="qs-stem">' + stem + '</div>' +
+      (quick && !done ? '<div class="qs-note">Estudo Rápido: só duas alternativas — uma é a correta.</div>' : '') +
+      '<ul class="qs-alts" id="qsAlts">' + alts.map(function(l){ return '<li class="qs-alt" data-l="' + l + '" tabindex="0" role="button"><span class="l">' + l + '</span><span>' + esc(q.alts[l]) + '</span></li>'; }).join('') + '</ul>' +
+      '<div class="qs-actions" id="qsActions"></div><div id="qsAfter"></div></article>';
+    if (done) qsShowAnswer(o, done.c, done.to); else qsAsk(o);
+    qsTimerCtl();
+  }
+
+  function qsAsk(o){
+    qsSelected = null;
+    Array.prototype.forEach.call(document.querySelectorAll('#qsAlts .qs-alt'), function(li){
+      var choose = function(){
+        qsSelected = li.dataset.l;
+        Array.prototype.forEach.call(document.querySelectorAll('#qsAlts .qs-alt'), function(x){ x.classList.toggle('sel', x === li); });
+        $('qsAnswer').disabled = false;
+      };
+      li.onclick = choose;
+      li.onkeydown = function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); choose(); } };
+    });
+    $('qsActions').innerHTML = '<button type="button" class="btn primary" id="qsAnswer" disabled>Responder</button>' +
+      '<button type="button" class="btn" id="qsSkip">Pular</button>' +
+      '<button type="button" class="btn danger" id="qsHideQ" title="Não mostrar mais esta questão nesta tela">Ocultar questão</button>' +
+      '<span class="qs-hint">Teclas: letra da alternativa, Enter responde</span>';
+    $('qsAnswer').onclick = function(){ qsAnswer(o); };
+    $('qsHideQ').onclick = function(){ qsHide(o); };
+    $('qsSkip').onclick = function(){ qsStopTimer(); var s = qsState(); s.cur = null; s.active = null; qsSave(); qsPickNext(o.id); qsSelected = null; renderSim(); qsStartTimer(); };
+  }
+  function qsAnswer(o){
+    if (!qsSelected) return;
+    qsStopTimer();
+    var s = qsState(), qk = !!s.quick;
+    s.answered[o.id] = { c: qsSelected, ok: qsSelected === o.q.gab, q: qk, w: qk ? s.wrong : null, t: Date.now() };
+    s.active = o.id; qsSave(); qsStats(); qsShowAnswer(o, qsSelected);
+  }
+
+  function qsShowAnswer(o, chosen, to){
+    var q = o.q, ok = chosen === q.gab;
+    Array.prototype.forEach.call(document.querySelectorAll('#qsAlts .qs-alt'), function(li){
+      li.classList.add('done'); li.onclick = null; li.onkeydown = null; li.classList.remove('sel'); li.removeAttribute('role'); li.removeAttribute('tabindex');
+      if (li.dataset.l === q.gab) li.classList.add('right'); else if (li.dataset.l === chosen) li.classList.add('wrong');
+    });
+    var byAssert = q.fund.length && !/^[A-E]$/.test(q.fund[0].k);
+    var base = '<div class="qs-fitem g"><div class="qs-ftop"><span class="qs-tag g">Base legal da resposta (' + esc(q.gab) + ')</span><span class="qs-tag s">' + esc(q.base) + '</span></div>' +
+      (q.gabNota ? '<p class="qs-exp" style="margin:4px 0 0">Gabarito ' + esc(q.gab) + ': ' + esc(q.gabNota) + '.</p>' : '') + '</div>';
+    var items;
+    if (byAssert){
+      var txt = {}; (q.itens || []).forEach(function(it){ txt[it[0]] = it[1]; });
+      items = '<h4 class="qs-fsub">Fundamentação de cada assertiva</h4>' + q.fund.map(function(b){
+        var c = b.v === 'Correta';
+        return '<div class="qs-fitem' + (c ? ' g' : '') + '"><div class="qs-ftop"><b>' + esc(b.k) + '.</b><span class="qs-tag ' + (c ? 'y' : 'r') + '">' + esc(b.v) + '</span></div>' +
+          (txt[b.k] ? '<p class="qs-alttxt">' + esc(txt[b.k]) + '</p>' : '') + '<div class="qs-exp">' + qsParas(b.p) + '</div></div>';
+      }).join('');
+    } else {
+      items = '<h4 class="qs-fsub">Fundamentação de todas as alternativas</h4>' + q.fund.map(function(b){
+        var g = b.k === q.gab;
+        return '<div class="qs-fitem' + (g ? ' g' : '') + '"><div class="qs-ftop"><b>' + esc(b.k) + ')</b>' +
+          (g ? '<span class="qs-tag g">Gabarito</span>' : '<span class="qs-tag x">Não é a resposta</span>') +
+          (b.k === chosen && !g ? '<span class="qs-tag r">sua resposta</span>' : '') + '</div>' +
+          '<p class="qs-alttxt">' + esc(q.alts[b.k] || '') + '</p><div class="qs-exp">' + qsParas(b.p.length ? b.p : [''], qsVerdict(b.v)) + '</div></div>';
+      }).join('');
+    }
+    var extra = (q.obs && q.obs.length ? '<div class="qs-exp">' + qsParas(q.obs) + '</div>' : '') + qsTable(q.tabela);
+    var msg = to
+      ? (chosen ? (ok ? 'Tempo esgotado — valeu a alternativa marcada (' + chosen + '): você acertou!' : 'Tempo esgotado — valeu a alternativa marcada (' + chosen + '). Gabarito: ' + q.gab)
+                : 'Tempo esgotado — questão não respondida. Gabarito: ' + q.gab)
+      : (ok ? 'Você acertou! Gabarito: ' + q.gab : 'Você errou. Sua resposta: ' + chosen + ' — Gabarito: ' + q.gab);
+    $('qsAfter').innerHTML = '<div class="qs-result ' + (ok ? 'ok' : 'bad') + '">' + esc(msg) + '</div>' +
+      '<section class="qs-fund"><h3>Gabarito comentado</h3>' + base + items + extra +
+      '<div class="qs-actions"><button type="button" class="btn primary" id="qsNext2">Próxima questão</button>' +
+      '<button type="button" class="btn danger" id="qsHideQ2" title="Não mostrar mais esta questão nesta tela">Ocultar questão</button></div></section>';
+    $('qsActions').innerHTML = '<button type="button" class="btn primary" id="qsNext">Próxima questão</button>' +
+      '<button type="button" class="btn danger" id="qsHideQ" title="Não mostrar mais esta questão nesta tela">Ocultar questão</button>';
+    $('qsHideQ').onclick = function(){ qsHide(o); };
+    $('qsHideQ2').onclick = function(){ qsHide(o); };
+    $('qsNext').onclick = function(){
+      var s = qsState(); s.cur = null; s.active = null; qsSave(); qsPickNext(o.id); qsSelected = null; renderSim(); qsStartTimer();
+      var card = document.querySelector('#qsMain .qs-card'); if (card) card.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    };
+    $('qsNext2').onclick = function(){ $('qsNext').click(); };
+    $('qsNext').focus({ preventScroll: true });
+  }
+
+  function qsFooter(){
+    var sim = qsSimOf(), list = sim ? SIMULADOS.filter(function(x){ return x.id === sim; }) : (SIMULADOS || []);
+    $('qsFoot').innerHTML = list.map(function(x){
+      return '<span><b>' + esc(x.nome) + '</b>' + (x.curso ? ' — ' + esc(x.curso) : '') + '. ' + esc(x.fonte || '') + '</span>';
+    }).join('') +
+      '<span>As questões aparecem na ordem do simulado. “Pular” leva à próxima pendente; as puladas voltam no fim. O registro de respostas e as questões ocultas ficam salvos neste navegador (não entram no arquivo da página).</span>';
+  }
+
+  /* ---------- Estatísticas ---------- */
+  function qsRenderStats(){
+    var s = qsState(), list = qsScoped();
+    var open = s.statsOpen;
+    function chips(arr){
+      return arr.map(function(o){ var a = s.answered[o.id];
+        return '<button type="button" data-qs="' + esc(o.id) + '" class="' + (a ? (a.ok ? 'ok' : 'no') : '') + '" title="Abrir a questão ' + o.n + '">' + esc((qsMulti() ? (o.sim.curto || '') + ' · ' : '') + o.n) + '</button>';
+      }).join('');
+    }
+    function row(key, lab, pct, fillTxt, fillCls, desc, arr){
+      return '<div class="qs-sbar" tabindex="0" role="button" aria-expanded="' + !!open[key] + '" data-k="' + esc(key) + '">' +
+        '<div class="lab">' + esc(lab) + '</div>' +
+        '<div class="trk"><div class="fill ' + fillCls + '" style="width:' + pct + '%">' + esc(fillTxt) + '</div></div>' +
+        '<div class="desc">' + esc(desc) + '</div>' +
+        '<div class="qlist"' + (open[key] ? '' : ' hidden') + '><span class="qhint">Questões:</span>' + chips(arr) + '</div></div>';
+    }
+    // 1) desempenho por matéria (ordem do menu)
+    var mats = [];
+    SUBJECTS.forEach(function(sb){ var arr = list.filter(function(o){ return o.q.materia === sb.id; }); if (arr.length) mats.push({ id: sb.id, name: sb.name, arr: arr }); });
+    list.forEach(function(o){ if (!mats.some(function(m){ return m.id === o.q.materia; })) mats.push({ id: o.q.materia, name: o.q.secao, arr: list.filter(function(x){ return x.q.materia === o.q.materia; }) }); });
+    var totAns = 0, totOk = 0;
+    var matRows = mats.map(function(m){
+      var ans = m.arr.filter(function(o){ return s.answered[o.id]; }), ok = ans.filter(function(o){ return s.answered[o.id].ok; }).length;
+      totAns += ans.length; totOk += ok;
+      var pct = ans.length ? Math.round(100 * ok / ans.length) : 0;
+      return row('m:' + m.id, m.name, ans.length ? Math.max(8, pct) : 100, ans.length ? pct + '%' : 'sem respostas', ans.length ? 'ok' : 'zero',
+        plural(m.arr.length, 'questão', 'questões') + ' · ' + ans.length + ' respondida' + (ans.length === 1 ? '' : 's') + ' · ' + plural(ok, 'acerto', 'acertos'), m.arr);
+    }).join('');
+    // 2) dispositivos cobrados (base legal da resposta)
+    var cnt = {}, order = [];
+    list.forEach(function(o){ (o.q.refs || []).forEach(function(r){ if (!cnt[r]){ cnt[r] = []; order.push(r); } cnt[r].push(o); }); });
+    order.sort(function(a, b){ return cnt[b].length - cnt[a].length; });
+    var max = order.length ? cnt[order[0]].length : 1;
+    var refRows = order.map(function(r){
+      var ms = []; cnt[r].forEach(function(o){ var nm = qsSubjectName(o.q.materia, o.q.secao); if (ms.indexOf(nm) < 0) ms.push(nm); });
+      return row('r:' + r, r, Math.max(8, Math.round(100 * cnt[r].length / max)), String(cnt[r].length), '', ms.join(', '), cnt[r]);
+    }).join('');
+    $('qsMain').innerHTML =
+      '<section class="qs-card qs-sc"><h2>Desempenho por matéria</h2>' +
+        '<p class="intro">Percentual de acertos entre as questões já respondidas de cada matéria (' + esc(qsFilterText()) + '). Clique em uma barra para ver as questões e abrir cada uma.</p>' +
+        '<p class="tot">' + totAns + ' de ' + list.length + ' questões respondidas · ' + plural(totOk, 'acerto', 'acertos') + (totAns ? ' (' + Math.round(100 * totOk / totAns) + '%)' : '') + '</p>' +
+        matRows + '</section>' +
+      '<section class="qs-card qs-sc"><h2>Dispositivos cobrados</h2>' +
+        '<p class="intro">Quantas questões têm cada dispositivo como base legal da resposta correta. Quando a resposta se apoia em mais de um artigo, cada um é contado.</p>' +
+        '<p class="tot">' + plural(order.length, 'dispositivo distinto', 'dispositivos distintos') + ' em ' + plural(list.length, 'questão', 'questões') + '.</p>' +
+        refRows + '</section>';
+    Array.prototype.forEach.call($('qsMain').querySelectorAll('.qs-sbar'), function(r){
+      var toggle = function(){ var k = r.dataset.k; open[k] = !open[k]; if (!open[k]) delete open[k]; qsSave();
+        r.querySelector('.qlist').hidden = !open[k]; r.setAttribute('aria-expanded', String(!!open[k])); };
+      r.onclick = function(e){ if (e.target.closest('.qlist button')) return; toggle(); };
+      r.onkeydown = function(e){ if ((e.key === 'Enter' || e.key === ' ') && e.target === r){ e.preventDefault(); toggle(); } };
+    });
+    Array.prototype.forEach.call($('qsMain').querySelectorAll('.qlist [data-qs]'), function(b){ b.onclick = function(){ qsOpen(b.dataset.qs); }; });
+  }
+
+  /* ---------- temporizador por questão (a configuração fica salva; a contagem em andamento não) ---------- */
+  var QS_TMR = null, qsPillHide = null;
+  var qsPill = document.createElement('button');
+  qsPill.type = 'button'; qsPill.className = 'qs-pill'; qsPill.setAttribute('role', 'timer');
+  qsPill.title = 'Tempo restante da questão — clique para voltar às questões';
+  qsPill.innerHTML = QS_ICON.clock + '<span class="tt">0:00</span><span class="tl"></span><i></i>';
+  document.body.appendChild(qsPill);
+  qsPill.onclick = function(){ if (currentSubject !== SIM_VIEW){ selectSubject(SIM_VIEW.id); closeDrawer(); } };
+  function qsFmt(sec){ return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); }
+  function qsInView(){ return currentSubject === SIM_VIEW && !!$('qsRoot'); }
+  function qsTimerCtl(){
+    if (!qsInView()) return;
+    var c = qsState().timer, s = qsState();
+    $('qsTimer').checked = c.on;
+    $('qsTmin').hidden = !c.on;
+    Array.prototype.forEach.call($('qsTmin').querySelectorAll('button'), function(b){ var on = +b.dataset.m === c.min; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+    var pending = s.cur && !s.answered[s.cur] && !qsIsStats();
+    var h = '';
+    if (c.on && !QS_TMR) h = 'Inicia ao clicar em “Próxima questão”' + (pending ? ' · <button type="button" class="qs-lnk" id="qsTnow">iniciar agora</button>' : '');
+    else if (c.on && QS_TMR) h = QS_TMR.dur !== c.min * 60000 ? 'Novo tempo (' + c.min + ' min) vale a partir da próxima questão' : 'Contagem em andamento';
+    $('qsTstat').innerHTML = h; $('qsTstat').hidden = !h;
+    var n = $('qsTnow'); if (n) n.onclick = function(){ qsStartTimer(); };
+  }
+  function qsStartTimer(){
+    qsStopTimer();
+    var c = qsState().timer, s = qsState();
+    if (!c.on || !s.cur || s.answered[s.cur] || qsIsStats()) return;
+    var dur = c.min * 60000;
+    QS_TMR = { id: s.cur, dur: dur, end: Date.now() + dur };
+    QS_TMR.iv = setInterval(qsTick, 250);
+    qsPill.querySelector('.tl').textContent = '';
+    qsTick(); qsTimerCtl();
+  }
+  function qsStopTimer(){
+    if (QS_TMR){ clearInterval(QS_TMR.iv); QS_TMR = null; }
+    clearTimeout(qsPillHide);
+    qsPill.classList.remove('show', 'warn', 'end', 'run');
+    qsTimerCtl();
+  }
+  function qsTick(){
+    if (!QS_TMR) return;
+    var left = Math.max(0, QS_TMR.end - Date.now()), sec = Math.ceil(left / 1000);
+    qsPill.querySelector('.tt').textContent = qsFmt(sec);
+    qsPill.querySelector('i').style.width = (100 * left / QS_TMR.dur) + '%';
+    qsPill.setAttribute('aria-label', 'Tempo restante ' + qsFmt(sec));
+    qsPill.classList.add('show', 'run'); qsPill.classList.toggle('warn', sec <= 30 && sec > 10); qsPill.classList.toggle('end', sec <= 10);
+    if (left <= 0) qsTimeUp();
+  }
+  function qsTimeUp(){
+    var T = QS_TMR; clearInterval(T.iv); QS_TMR = null;
+    qsPill.classList.remove('run', 'warn'); qsPill.classList.add('end');
+    qsPill.querySelector('.tl').textContent = 'Tempo esgotado';
+    var s = qsState(), o = QS_BY_ID[T.id];
+    if (o && s.cur === T.id && !s.answered[T.id]){
+      var c = (qsInView() && qsSelected) ? qsSelected : null, qk = !!s.quick;
+      s.answered[T.id] = { c: c, ok: c === o.q.gab, q: qk, w: qk ? s.wrong : null, t: Date.now(), to: true };
+      s.active = T.id; qsSave();
+      if (qsInView() && !qsIsStats()){
+        qsStats(); qsShowAnswer(o, c, true);
+        var r = document.querySelector('#qsAfter .qs-result'); if (r) r.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+    qsTimerCtl();
+    qsPillHide = setTimeout(function(){ qsPill.classList.remove('show', 'end'); }, 6000);
+  }
+
+  /* atalhos: letra da alternativa (A–E) e Enter (responder / próxima) — só nesta tela */
+  document.addEventListener('keydown', function(e){
+    if (!qsInView() || qsIsStats() || modalState || editing) return;
+    var tg = e.target, tn = tg && tg.tagName;
+    if (tn === 'TEXTAREA' || tn === 'SELECT' || (tn === 'INPUT' && !/^(checkbox|radio)$/.test(tg.type)) || (tg && tg.isContentEditable)) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var k = String(e.key || '').toUpperCase();
+    if (/^[A-E]$/.test(k)){
+      var li = document.querySelector('#qsAlts .qs-alt[data-l="' + k + '"]:not(.done)');
+      if (li){ e.preventDefault(); li.click(); li.focus({ preventScroll: true }); }
+    } else if (e.key === 'Enter'){
+      if (tg && tg.closest && tg.closest('details, .qs-sbar, button:not(#qsNext), summary')) return;
+      var a = $('qsAnswer');
+      if (a && !a.disabled){ e.preventDefault(); a.click(); }
+      else { var n = $('qsNext'); if (n && document.activeElement !== n){ e.preventDefault(); n.click(); } }
+    }
+  });
+
   /* ---------- seleção de matéria ---------- */
   function buildNav(){
     var frag = document.createDocumentFragment();
-    [VIDEOS_VIEW].concat(SUBJECTS).forEach(function(s){
+    [SIM_VIEW, VIDEOS_VIEW].concat(SUBJECTS).forEach(function(s){
       var li = document.createElement('li');
       if (s === VIDEOS_VIEW) li.className = 'nav-li-all';
+      if (s === SIM_VIEW) li.className = 'nav-li-sim';
       var b = document.createElement('button');
       b.className = 'nav-item';
       b.type = 'button';
       b.dataset.id = s.id;
-      b.innerHTML = '<span class="nav-num">' + esc(s.num) + '</span><span class="nav-name">' + esc(s.name) + '</span>';
+      if (s === SIM_VIEW) b.className = 'nav-item nav-sim';
+      b.innerHTML = (s === SIM_VIEW ? '' : '<span class="nav-num">' + esc(s.num) + '</span>') + '<span class="nav-name">' + esc(s.name) + '</span>';
       b.addEventListener('click', function(){ selectSubject(s.id); closeDrawer(); });
       li.appendChild(b);
       frag.appendChild(li);
@@ -2987,6 +5865,7 @@
 
   function findView(id){
     if (id === VIDEOS_VIEW.id) return VIDEOS_VIEW;
+    if (id === SIM_VIEW.id) return SIM_VIEW;
     return SUBJECTS.filter(function(s){ return s.id === id; })[0] || null;
   }
 
@@ -2998,6 +5877,7 @@
     }
     currentSubject = subject;
     document.body.classList.toggle('view-videos', subject === VIDEOS_VIEW);
+    document.body.classList.toggle('view-sim', subject === SIM_VIEW);
     Array.prototype.forEach.call(navList.querySelectorAll('.nav-item'), function(b){
       if (b.dataset.id === subject.id) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
@@ -3006,7 +5886,7 @@
     subjectNote.style.display = subject.note ? 'block' : 'none';
     topbarTitle.textContent = subject.name;
     var pad = String(TOTAL).padStart(2, '0');
-    topbarIndex.textContent = subject.num + '/' + pad;
+    topbarIndex.textContent = subject === SIM_VIEW ? 'Simulados' : subject.num + '/' + pad;
     crumbIndex.textContent = 'Matéria ' + subject.num + '/' + pad;
     render();
     document.title = subject.name + ' · Revisão TJ-SP';
