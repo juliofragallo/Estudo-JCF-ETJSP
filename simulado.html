@@ -73,6 +73,31 @@ details.mapa summary{cursor:pointer;font-weight:700;color:var(--brand)}
 .nums button.no{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
 .nums button.at{box-shadow:0 0 0 2px var(--accent)}
 .nums button:disabled{opacity:.5;cursor:default}
+/* estudo rápido e temporizador (iguais aos das páginas das matérias) */
+.opts{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.card .opts{background:var(--bg)}
+.switch{display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;user-select:none}
+.switch input{appearance:none;width:40px;height:22px;border-radius:11px;background:var(--line);position:relative;cursor:pointer;transition:.2s;margin:0;flex:0 0 auto}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}
+.switch input:checked{background:var(--accent)} .switch input:checked::after{left:21px}
+.timerctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{font:inherit;font-size:.84rem;font-weight:600;border:none;background:var(--panel);color:var(--muted);padding:4px 12px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--accent);color:var(--on)}
+.tstat{font-size:.8rem;color:var(--muted);flex-basis:100%}
+.lnk{font:inherit;font-weight:700;color:var(--accent);background:none;border:none;padding:0;cursor:pointer;text-decoration:underline}
+.dupnote{font-size:.82rem;color:var(--muted);background:var(--chip);border-radius:8px;padding:4px 10px;display:inline-block;margin:4px 0 0}
+.tpill{position:fixed;right:16px;bottom:16px;z-index:20;display:none;align-items:center;gap:8px;overflow:hidden;font-weight:700;font-variant-numeric:tabular-nums;
+  background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 16px 9px 12px;box-shadow:0 6px 22px rgba(20,30,50,.20)}
+.tpill.show{display:flex}
+.tpill svg{width:18px;height:18px;flex:0 0 auto;color:var(--accent)}
+.tpill .tt{font-size:1.08rem;letter-spacing:.3px}
+.tpill .tl{font-size:.8rem;font-weight:600;opacity:.85} .tpill .tl:empty{display:none}
+.tpill i{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--accent);transition:width .25s linear}
+.tpill.warn{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)} .tpill.warn svg{color:var(--warn)} .tpill.warn i{background:var(--warn)}
+.tpill.end{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)} .tpill.end svg{color:var(--bad)} .tpill.end i{background:var(--bad)}
+@media (prefers-reduced-motion: no-preference){.tpill.end.run{animation:tpulse 1s ease-in-out infinite} @keyframes tpulse{50%{transform:scale(1.05)}}}
 /* resultado */
 .placar{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:4px 0 14px}
 .placar b{font-size:2rem;line-height:1.1;color:var(--brand)}
@@ -137,6 +162,7 @@ details.ref blockquote{margin:6px 0 2px;padding:8px 12px;border-left:3px solid v
 details.ref .xnote{display:block;margin-top:6px;font-size:.78rem;color:var(--muted);font-style:italic}
 .fitem .ftop .tag.atag{margin-left:auto}
 .alt .tx{flex:1}
+.tag.qk,.tag.h{background:var(--chip);color:var(--muted)}
 footer{color:var(--muted);font-size:.78rem;margin-top:26px;text-align:center}
 .oficina{position:absolute;left:-9999px;top:0;width:900px;height:600px;border:0;visibility:hidden}
 @media (max-width:560px){.card{padding:16px 14px}.total{margin:8px -14px -16px;padding:12px 14px}.hint{display:none}.total .btn{flex:1}.total .soma{flex-basis:100%}}
@@ -151,6 +177,10 @@ footer{color:var(--muted);font-size:.78rem;margin-top:26px;text-align:center}
     <p class="sub" id="sub"></p>
   </header>
   <main id="tela"></main>
+  <div class="tpill" id="tpill" role="timer" title="Tempo restante da questão">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2h5M12 2v3"/></svg>
+    <span class="tt" id="tpill-t">0:00</span><span class="tl" id="tpill-l"></span><i id="tpill-bar"></i>
+  </div>
   <footer>As respostas ficam salvas neste aparelho e contam na aba “Todas” de cada matéria.</footer>
 </div>
 <script>
@@ -165,8 +195,10 @@ const FORA = ["revisao-tjsp.html", "simulado.html", "index.html"];   // cards se
 /* ---------- o que fica guardado ---------- */
 function le(k){ try{ return JSON.parse(localStorage.getItem(k)) || {}; }catch(e){ return {}; } }
 function grava(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
-let G = le(CHAVE);                            // {qtd:{página:n}, sim:{itens:[{p,id,c,ok}], cur, fim}}
+let G = le(CHAVE);                            // {qtd:{página:n}, ops:{quick,timer:{on,min}}, sim:{itens:[{p,id,c,ok,q,w,to}], cur, fim}}
 const salva = () => grava(CHAVE, G);
+function ops(){ const o = G.ops = G.ops || {}; if(!o.timer || ![2,3,4].includes(o.timer.min)) o.timer = {on:!!(o.timer||{}).on, min:2}; return o; }
+const feita = x => !!(x.c || x.to);          // respondida ou com o tempo esgotado
 
 /* ---------- páginas das matérias ----------
    O simulado não tem questões próprias: abre a página da matéria numa área invisível, em modo só leitura
@@ -189,11 +221,12 @@ function ponte(){                             // roda DENTRO da página da maté
     var assin = function(q){ return resumo([].concat(q.stem||[]).map(parte).join("") + "#" + (q.img ? q.img.length : "") + "#" + (q.alts||[]).map(function(a){ return limpa(a.t || a.h) || parte(a.h); }).sort().join("|")); };
     var lista = function(t){ return (t.questions||[]).map(function(q){ return [String(q.id), assin(q)]; }); };
     var certa = function(q, l){ return typeof isGab==="function" ? !!isGab(q, l) : l===q.gab; };
-    var abre = function(id){
+    var abre = function(id, rapido, errada, feito){
       var q = todas.questions.find(function(x){ return String(x.id)===id; });
       if(!q) return null;
       TAB = "todas"; selected = null;
-      STORE.todas = {answered:{}, cur:q.id, wrong:null, quick:false, active:null};   // sem filtros: só na memória desta área
+      STORE.todas = {answered:{}, cur:q.id, wrong:errada || null, quick:!!rapido, active:feito ? q.id : null};   // sem filtros: só na memória desta área
+      if(feito) STORE.todas.answered[q.id] = feito;
       render();
       return STORE.todas.cur===q.id && document.querySelector("#main #alts") ? q : null;
     };
@@ -205,20 +238,24 @@ function ponte(){                             // roda DENTRO da página da maté
       var n = m.querySelector(".qnum"), num = n ? n.textContent.trim() : ""; if(n) n.remove();
       var topo = h(".qhead"), alts = h("#alts"), depois = h("#after");
       ["#after", "#alts", ".qhead"].forEach(function(s){ var e = m.querySelector(s); if(e) e.remove(); });
-      return {num:num, topo:topo, corpo:m.innerHTML, alts:alts, depois:depois};
+      return {num:num, topo:topo, corpo:m.innerHTML, alts:alts, depois:depois, w:STORE.todas.wrong};
     };
     var tabs = {};
     T.forEach(function(t){ if(t.id!=="todas" && !t.ce) tabs[t.id] = lista(t); });
     return {
       meta: {key:KEY, todas:lista(todas), tabs:tabs},
-      questao: function(id){ return abre(id) ? copia() : null; },
-      corrige: function(id, l){ var q = abre(id); if(!q) return null; showAnswer(q, l); var r = copia(); r.ok = certa(q, l); return r; }
+      questao: function(id, rapido, errada){ return abre(id, rapido, errada) ? copia() : null; },      // rapido: só a correta e uma errada
+      corrige: function(id, l, rapido, errada, esgotou){                                               // l: alternativa (null se o tempo acabou sem marcar)
+        var q = todas.questions.find(function(x){ return String(x.id)===id; }); if(!q) return null;
+        var ok = !!l && certa(q, l), f = {c:l || null, ok:ok, q:!!rapido, w:rapido ? errada : null, t:Date.now()}; if(esgotou) f.to = true;
+        if(!abre(id, rapido, errada, f)) return null;
+        var r = copia(); r.ok = ok; r.registro = f; return r; }
     };
   }catch(e){ return {falha:String(e && e.message || e)}; }
 }
 
-async function baixa(p){
-  let r; try{ r = await fetch(encodeURIComponent(p), {cache:"no-cache"}); }catch(e){ throw new Error("sem conexão"); }
+async function baixa(p, nova){                // nova: pede sem usar nenhuma cópia guardada
+  let r; try{ r = await fetch(encodeURIComponent(p) + (nova ? "?v=" + Date.now() : ""), {cache:nova ? "no-store" : "no-cache"}); }catch(e){ throw new Error("sem conexão"); }
   if(!r.ok) throw new Error(r.status===404 ? "página não encontrada" : "erro " + r.status);
   return r.text();
 }
@@ -244,40 +281,101 @@ function pagina(p){
   return v;
 }
 
-/* ---------- não resolvidas ----------
-   Conta como resolvida a questão respondida em QUALQUER aba da matéria (NEAF, VUNESP, CheckMate, Todas…).
+/* ---------- o que pode ser sorteado ----------
+   Vale a aba "Todas": o que não foi respondido nela está disponível (reiniciar a aba "Todas" libera de novo).
+   O sorteio começa pelas novas, nunca respondidas em nenhuma aba; as já feitas só em outra aba (NEAF, VUNESP…) completam se faltar.
    Questão repetida conta uma vez só. As ocultas ficam de fora. */
 function situacao(meta){
-  const S = le(meta.key), feitas = new Set(), oc = (t, id)=>!!((S[t]||{}).hidden||{})[id];
-  const origem = new Map();                   // assinatura → cópias nas outras abas, na ordem
-  Object.entries(meta.tabs).forEach(([t, qs])=>{ const a = (S[t]||{}).answered || {};
-    qs.forEach(([id, k])=>{ if(a[id]) feitas.add(k); if(!origem.has(k)) origem.set(k, []); origem.get(k).push([t, id]); }); });
-  const a = (S.todas||{}).answered || {}; meta.todas.forEach(([id, k])=>{ if(a[id]) feitas.add(k); });
+  const S = le(meta.key), resp = t => (S[t]||{}).answered || {}, oc = (t, id)=>!!((S[t]||{}).hidden||{})[id];
+  const fora = new Set(), feitas = new Set(), origem = new Map();   // origem: assinatura → cópias nas outras abas, na ordem
+  Object.entries(meta.tabs).forEach(([t, qs])=>{ const a = resp(t);
+    qs.forEach(([id, k])=>{ if(a[id]) fora.add(k); if(!origem.has(k)) origem.set(k, []); origem.get(k).push([t, id]); }); });
+  const a = resp("todas"); meta.todas.forEach(([id, k])=>{ if(a[id]) feitas.add(k); });
   const vez = {}, livres = new Map(), todas = new Set();
   meta.todas.forEach(([id, k])=>{
     const o = (origem.get(k)||[])[vez[k] = (vez[k]===undefined ? 0 : vez[k]+1)];
     if(oc("todas", id) || (o && oc(o[0], o[1]))) return;
     todas.add(k); if(!feitas.has(k) && !livres.has(k)) livres.set(k, id);
   });
-  return {livres:[...livres.values()], total:todas.size};
+  const novas = [], refazer = []; livres.forEach((id, k)=>(fora.has(k) ? refazer : novas).push(id));
+  return {novas, refazer, n:novas.length + refazer.length, total:todas.size};
+}
+function escolhe(sit, n){                     // n questões: novas primeiro, e o resto das já feitas em outra aba
+  const v = sorteia(sit.novas, n); return sorteia(v.concat(sorteia(sit.refazer, n - v.length)), n);
 }
 function sorteia(lista, n){
   const v = lista.slice();
   for(let i=v.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [v[i], v[j]] = [v[j], v[i]]; }
   return v.slice(0, n);
 }
-function marca(key, id, c, ok){               // mesmo registro que a página da matéria grava ao responder na aba "Todas"
+function marca(key, id, registro){            // mesmo registro que a página da matéria grava ao responder na aba "Todas"
   const S = le(key);
   if(!S.todas) S.todas = {answered:{}, cur:null, wrong:null, quick:false, active:null};
   if(!S.todas.answered) S.todas.answered = {};
-  S.todas.answered[id] = {c, ok, q:false, w:null, t:Date.now()};
+  S.todas.answered[id] = registro;
   return grava(key, S) && !!(((le(key).todas||{}).answered||{})[id]);
+}
+
+/* ---------- Estudo Rápido e Temporizador ----------
+   Mesmas regras das páginas das matérias: o tempo é por questão e começa quando ela abre; ao acabar, vale a alternativa marcada.
+   A escolha fica salva; a contagem em andamento, não. */
+let TMR = null, PILULA = null;
+const naQuestao = () => TELA==="questao" && G.sim && !G.sim.fim && !feita(G.sim.itens[G.sim.cur]);
+const opcoesHtml = () => `<div class="opts"><label class="switch" title="Mostra só a alternativa correta e uma errada, sorteada"><input type="checkbox" id="quick"> Estudo Rápido</label>
+  <div class="timerctl"><label class="switch" title="Conta o tempo de cada questão"><input type="checkbox" id="timer"> Temporizador</label>
+    <div class="seg" id="tmin" role="group" aria-label="Tempo por questão" hidden>${[2,3,4].map(m=>`<button type="button" data-m="${m}">${m} min</button>`).join("")}</div></div>
+  <span class="tstat" id="tstat" hidden></span></div>`;
+function pintaOpcoes(){
+  const o = ops(), c = o.timer; if(!$("#quick")) return;
+  $("#quick").checked = !!o.quick; $("#timer").checked = c.on; $("#tmin").hidden = !c.on;
+  $("#tmin").querySelectorAll("button").forEach(b=>{ const on = +b.dataset.m===c.min; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
+  let h = "";
+  if(TELA==="montar") h = [o.quick ? "Estudo Rápido: só duas alternativas, uma é a correta." : "", c.on ? `Temporizador: ${c.min} minutos por questão; ao acabar, vale a alternativa marcada.` : ""].filter(Boolean).join(" ");
+  else if(c.on && TMR) h = TMR.dur!==c.min*60000 ? `Novo tempo (${c.min} min) vale a partir da próxima questão` : "Contagem em andamento";
+  else if(c.on) h = `Inicia ao clicar em “Próxima questão”${naQuestao() ? ` · <button type="button" class="lnk" id="tnow">iniciar agora</button>` : ""}`;
+  $("#tstat").innerHTML = h; $("#tstat").hidden = !h;
+  if($("#tnow")) $("#tnow").onclick = comecaTempo;
+}
+function ligaOpcoes(){
+  if(!$("#quick")) return;
+  $("#quick").onchange = e=>{ ops().quick = e.target.checked; salva(); pintaOpcoes(); if(naQuestao()) refaz(); };
+  $("#timer").onchange = e=>{ ops().timer.on = e.target.checked; salva(); e.target.checked ? pintaOpcoes() : paraTempo(); };
+  $("#tmin").querySelectorAll("button").forEach(b=>b.onclick = ()=>{ ops().timer.min = +b.dataset.m; salva(); pintaOpcoes(); });
+  pintaOpcoes();
+}
+async function refaz(){                       // liga/desliga o Estudo Rápido na questão aberta, sem zerar o tempo
+  const x = G.sim.itens[G.sim.cur], vez = VEZ; let o; try{ o = (await pagina(x.p)).s; }catch(e){ return; }
+  if(vez!==VEZ || !naQuestao() || !$("#alts")) return;
+  const q = abreQuestao(o, x); if(q){ marcada = null; desenha(q, x); }
+}
+const relogio = s => `${Math.floor(s/60)}:${String(s%60).padStart(2, "0")}`;
+function comecaTempo(){
+  paraTempo(); const c = ops().timer; if(!c.on || !naQuestao()) return;
+  const dur = c.min*60000; TMR = {x:G.sim.itens[G.sim.cur], dur, fim:Date.now()+dur}; TMR.iv = setInterval(bate, 250);
+  $("#tpill-l").textContent = ""; bate(); pintaOpcoes();
+}
+function paraTempo(){
+  if(TMR){ clearInterval(TMR.iv); TMR = null; }
+  clearTimeout(PILULA); $("#tpill").classList.remove("show", "warn", "end", "run"); pintaOpcoes();
+}
+function bate(){
+  if(!TMR) return;
+  const falta = Math.max(0, TMR.fim-Date.now()), s = Math.ceil(falta/1000), p = $("#tpill");
+  $("#tpill-t").textContent = relogio(s); $("#tpill-bar").style.width = 100*falta/TMR.dur + "%"; p.setAttribute("aria-label", `Tempo restante ${relogio(s)}`);
+  p.classList.add("show", "run"); p.classList.toggle("warn", s<=30 && s>10); p.classList.toggle("end", s<=10);
+  if(falta<=0) acabouTempo();
+}
+function acabouTempo(){
+  const x = TMR.x, p = $("#tpill"); clearInterval(TMR.iv); TMR = null;
+  p.classList.remove("run", "warn"); p.classList.add("end"); $("#tpill-l").textContent = "Tempo esgotado";
+  PILULA = setTimeout(()=>p.classList.remove("show", "end"), 6000);
+  if(naQuestao() && G.sim.itens[G.sim.cur]===x) responder(x, true);
 }
 
 /* ---------- tela 1: montar o simulado ---------- */
 let TELA = "";
 const nomeDe = p => (MATERIAS.find(m=>m.p===p) || {}).nome || p.replace(/\.html$/i, "");
-const feitos = s => s.itens.filter(i=>i.c).length;
+const feitos = s => s.itens.filter(feita).length;
 const certos = s => s.itens.filter(i=>i.ok).length;
 
 async function carregaLista(){
@@ -286,13 +384,14 @@ async function carregaLista(){
     .filter(m=>!FORA.includes(m.p) && !/^[a-z]+:|^\/\//i.test(m.p));
 }
 function telaMontar(){
-  TELA = "montar"; $("#sub").textContent = "Escolha quantas questões quer de cada matéria. O sorteio usa só as que você ainda não resolveu.";
+  TELA = "montar"; $("#sub").textContent = "Escolha quantas questões quer de cada matéria. O sorteio usa as que faltam na aba “Todas”, começando pelas que você nunca fez.";
   const s = G.sim;
   $("#tela").innerHTML = (s ? `<div class="aviso" id="antigo">${s.fim ? `Último simulado: <b>${certos(s)} de ${s.itens.length}</b> acertos.` : `Você tem um simulado em andamento: <b>${feitos(s)} de ${s.itens.length}</b> respondidas.`}
       <div class="actions"><button type="button" class="btn" id="cont">${s.fim ? "Ver resultado" : "Continuar simulado"}</button></div></div>` : "") +
     `<form class="card" id="form" novalidate><h2>Questões por matéria</h2>
       <ul class="lista">${MATERIAS.map((m, i)=>`<li><label for="q${i}"><span class="nm">${esc(m.nome)}</span><span class="qt" id="t${i}">Contando…</span></label>
         <input id="q${i}" data-i="${i}" type="number" inputmode="numeric" min="0" step="1" placeholder="0" disabled aria-describedby="t${i}"></li>`).join("")}</ul>
+      ${opcoesHtml()}
       <div class="total"><span class="soma" id="soma" role="status"></span><button type="submit" class="btn primary" id="gerar" disabled>Gerar simulado</button></div></form>
     <div id="conf"></div>
     <div class="nota"><p>Questões repetidas contam uma vez só e as que você ocultou ficam de fora.</p>
@@ -300,6 +399,7 @@ function telaMontar(){
   if(s) $("#cont").onclick = ()=>s.fim ? telaResultado() : telaQuestao();
   MATERIAS.forEach((m, i)=>{ const c = $("#q"+i); c.oninput = ()=>{ linha(i); soma(); }; c.onblur = ()=>{ ajusta(i); soma(); }; c.onfocus = ()=>c.select(); linha(i, true); });
   $("#form").onsubmit = e=>{ e.preventDefault(); gerar(false); };
+  paraTempo(); ligaOpcoes();
   soma();
 }
 const quer = i => { const n = parseInt($("#q"+i).value, 10); return n>0 ? n : 0; };
@@ -308,33 +408,35 @@ function linha(i, primeira){                  // situação de uma matéria: con
   t.className = "qt";
   if(m.erro){ t.textContent = m.erro==="sem banco de questões" ? "Sem questões" : `Não carregou (${m.erro})`; if(m.erro!=="sem banco de questões") t.className = "qt erro"; c.disabled = true; c.value = ""; return; }
   if(!m.meta) return;
-  const x = m.sit = situacao(m.meta), n = x.livres.length;
+  const x = m.sit = situacao(m.meta), n = x.n, novas = x.novas.length, ref = x.refazer.length, pede = primeira ? 0 : quer(i);
   c.disabled = !n; c.max = n;
   if(primeira && n && (G.qtd||{})[m.p]) c.value = Math.min(n, G.qtd[m.p]);
   if(!m.meta.todas.length) t.textContent = "0 questões — a aba “Todas” desta matéria ainda está vazia";
-  else if(!n) t.textContent = x.total ? `Você já resolveu todas as ${x.total}` : "Todas as questões estão ocultas";
-  else if(quer(i)>n){ t.textContent = `Só há ${plural(n, "questão não resolvida", "questões não resolvidas")}: vou usar ${n}`; t.className = "qt lim"; }
-  else t.textContent = `${plural(n, "não resolvida", "não resolvidas")} de ${x.total}`;
+  else if(!n) t.textContent = x.total ? `Você já resolveu todas as ${x.total} na aba “Todas”` : "Todas as questões estão ocultas";
+  else if(pede>n){ t.textContent = `Só há ${plural(n, "questão não resolvida", "questões não resolvidas")} na aba “Todas”: vou usar ${n}`; t.className = "qt lim"; }
+  else if(novas && pede>novas){ const k = pede-novas; t.textContent = `${novas===1 ? "1 nova" : novas + " novas"} e ${k} que você já fez em outra aba`; t.className = "qt lim"; }
+  else if(!novas) t.textContent = `${plural(n, "disponível", "disponíveis")} de ${x.total} · você já fez em outra aba, mas não na “Todas”`;
+  else t.textContent = `${plural(novas, "não resolvida", "não resolvidas")} de ${x.total}${ref ? ` · mais ${ref} já ${ref===1 ? "feita" : "feitas"} só em outra aba` : ""}`;
   if(!n) c.value = "";
 }
-function ajusta(i){ const c = $("#q"+i), m = MATERIAS[i]; if(!c || !m.sit) return; const n = Math.min(quer(i), m.sit.livres.length); c.value = n || ""; }
+function ajusta(i){ const c = $("#q"+i), m = MATERIAS[i]; if(!c || !m.sit) return; const n = Math.min(quer(i), m.sit.n); c.value = n || ""; }
 function soma(){
   if(TELA!=="montar") return;
-  const tot = MATERIAS.reduce((a, m, i)=>a + (m.sit ? Math.min(quer(i), m.sit.livres.length) : 0), 0), falta = MATERIAS.some(m=>!m.meta && !m.erro);
+  const tot = MATERIAS.reduce((a, m, i)=>a + (m.sit ? Math.min(quer(i), m.sit.n) : 0), 0), falta = MATERIAS.some(m=>!m.meta && !m.erro);
   $("#soma").innerHTML = `Total: <b>${tot}</b> ${tot===1 ? "questão" : "questões"}${falta ? " · contando as matérias…" : ""}`;
   $("#gerar").disabled = !tot || falta;
 }
 function gerar(confirmado){
   MATERIAS.forEach((m, i)=>{ if(m.meta) linha(i); });     // relê o que está resolvido neste momento
-  const qtd = {}; MATERIAS.forEach((m, i)=>{ if(m.sit){ const n = Math.min(quer(i), m.sit.livres.length); if(n) qtd[m.p] = n; } });
+  const qtd = {}; MATERIAS.forEach((m, i)=>{ if(m.sit){ const n = Math.min(quer(i), m.sit.n); if(n) qtd[m.p] = n; } });
   if(!Object.keys(qtd).length) return soma();
   if(!confirmado && G.sim && !G.sim.fim){
     $("#conf").innerHTML = `<div class="aviso" role="alert">Gerar um novo descarta o simulado em andamento. As questões que você já respondeu continuam marcadas como resolvidas.
       <div class="actions"><button type="button" class="btn primary" id="cs">Gerar um novo</button><button type="button" class="btn ghost" id="cn">Cancelar</button></div></div>`;
     $("#cs").onclick = ()=>gerar(true); $("#cn").onclick = ()=>{ $("#conf").innerHTML = ""; }; $("#cs").focus(); return;
   }
-  const itens = MATERIAS.flatMap(m=>qtd[m.p] ? sorteia(m.sit.livres, qtd[m.p]).map(id=>({p:m.p, id})) : []);
-  G = {qtd, sim:{itens, cur:0, fim:false, em:Date.now()}};
+  const itens = MATERIAS.flatMap(m=>qtd[m.p] ? escolhe(m.sit, qtd[m.p]).map(id=>({p:m.p, id})) : []);
+  G = {qtd, ops:ops(), sim:{itens, cur:0, fim:false, em:Date.now()}};
   if(!salva()) return avisoGravar();
   telaQuestao();
 }
@@ -344,7 +446,8 @@ async function conta(){                       // abre uma página por vez, para 
   const textos = MATERIAS.map(m=>baixa(m.p)); textos.forEach(t=>t.catch(()=>{}));
   for(let i=0;i<MATERIAS.length;i++){
     const m = MATERIAS[i];
-    try{ const o = await monta(await textos[i]); m.meta = JSON.parse(JSON.stringify(o.s.meta)); o.f.remove(); }
+    const le1 = async txt => { const o = await monta(await txt); m.meta = JSON.parse(JSON.stringify(o.s.meta)); o.f.remove(); };
+    try{ await le1(textos[i]); if(!m.meta.todas.length) await le1(baixa(m.p, true)); }   // aba "Todas" vazia: confere se não é a versão antiga da página
     catch(e){ m.erro = e.message || "erro"; }
     textos[i] = null;
     if(TELA==="montar"){ linha(i, true); soma(); }
@@ -352,40 +455,44 @@ async function conta(){                       // abre uma página por vez, para 
 }
 
 /* ---------- tela 2: questões ---------- */
-let marcada = null, VEZ = 0;
+let marcada = null, VEZ = 0, RAPIDA = false;   // RAPIDA: a questão na tela foi aberta no Estudo Rápido
 function mapa(s){
   let h = "", ult = null;
   s.itens.forEach((x, i)=>{ if(x.p!==ult){ h += (ult===null ? "" : "</div>") + `<p class="grp">${esc(nomeDe(x.p))}</p><div class="nums">`; ult = x.p; }
-    h += `<button type="button" data-i="${i}" class="${x.c ? (x.ok ? "ok" : "no") : ""}${i===s.cur && TELA==="questao" ? " at" : ""}" ${s.fim && !x.c ? "disabled" : ""} aria-label="Questão ${i+1}, ${x.c ? (x.ok ? "certa" : "errada") : "sem resposta"}">${i+1}</button>`; });
+    h += `<button type="button" data-i="${i}" class="${feita(x) ? (x.ok ? "ok" : "no") : ""}${i===s.cur && TELA==="questao" ? " at" : ""}" ${s.fim && !feita(x) ? "disabled" : ""} aria-label="Questão ${i+1}, ${feita(x) ? (x.ok ? "certa" : "errada") : "sem resposta"}">${i+1}</button>`; });
   return h + "</div>";
 }
 const ligaMapa = () => document.querySelectorAll(".nums button").forEach(b=>b.onclick = ()=>{ G.sim.cur = +b.dataset.i; salva(); telaQuestao(); window.scrollTo({top:0}); });
 function proxima(s, de){                      // próxima sem resposta depois da atual; volta ao início se preciso
-  const n = s.itens.length; for(let k=1;k<=n;k++){ const i = (de+k)%n; if(!s.itens[i].c && i!==de) return i; } return -1;
+  const n = s.itens.length; for(let k=1;k<=n;k++){ const i = (de+k)%n; if(!feita(s.itens[i]) && i!==de) return i; } return -1;
 }
 async function telaQuestao(){
-  TELA = "questao"; const s = G.sim, i = s.cur, x = s.itens[i], vez = ++VEZ; marcada = null;
+  TELA = "questao"; const s = G.sim, i = s.cur, x = s.itens[i], vez = ++VEZ; marcada = null; paraTempo();
   const f = feitos(s), n = s.itens.length;
   $("#sub").textContent = s.fim ? "Simulado encerrado. Você está revendo as questões." : "Cada resposta já fica marcada na matéria.";
   $("#tela").innerHTML = `<div class="andamento"><span class="pos">Questão ${i+1} de ${n}</span><span class="chip">Respondidas <b>${f}</b></span><span class="chip">Acertos <b>${certos(s)}</b></span>
       <div class="bar" role="progressbar" aria-label="Respondidas" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${f}"><i style="width:${100*f/n}%"></i></div></div>
+    ${s.fim ? "" : opcoesHtml()}
     <article class="card" id="q"><p class="sub">Abrindo ${esc(nomeDe(x.p))}…</p></article>
     <details class="mapa"><summary>Mapa das questões</summary>${mapa(s)}</details>
     <div class="actions"><button type="button" class="btn ghost" id="enc">${s.fim ? "Voltar ao resultado" : "Encerrar simulado"}</button></div><div id="conf"></div>`;
-  ligaMapa(); $("#enc").onclick = encerrar;
+  ligaMapa(); $("#enc").onclick = encerrar; ligaOpcoes();
   let o; const erro = t => { $("#q").innerHTML = `<h2>${esc(nomeDe(x.p))}</h2><p>${t}</p><div class="actions"><button type="button" class="btn primary" id="deNovo">Tentar de novo</button>${s.fim ? "" : `<button type="button" class="btn ghost" id="tira">Tirar do simulado</button>`}</div>`;
     $("#deNovo").onclick = telaQuestao; if($("#tira")) $("#tira").onclick = ()=>tirar(i); };
   try{ o = (await pagina(x.p)).s; }catch(e){ if(vez===VEZ) erro(`Não consegui abrir a página da matéria: ${esc(e.message)}. Confira a internet.`); return; }
   if(vez!==VEZ || TELA!=="questao") return;
-  const q = x.c ? o.corrige(x.id, x.c) : o.questao(x.id);
+  const q = feita(x) ? o.corrige(x.id, x.c, x.q, x.w, x.to) : abreQuestao(o, x);
   if(!q) return erro("Esta questão não está mais na aba “Todas” da matéria.");
-  desenha(q, x);
+  desenha(q, x); if(!feita(x)) comecaTempo();
   const pr = proxima(s, i); if(!s.fim && pr>=0) pagina(s.itens[pr].p).catch(()=>{});   // adianta a página da próxima
+}
+function abreQuestao(o, x){                   // no Estudo Rápido, a alternativa errada sorteada fica a mesma se você voltar à questão
+  RAPIDA = !!ops().quick; const q = o.questao(x.id, RAPIDA, x.w); if(q && RAPIDA && x.w!==q.w){ x.w = q.w; salva(); } return q;
 }
 function desenha(q, x){
   $("#q").innerHTML = `<div class="qhead"><span class="qnum">${esc(nomeDe(x.p))}</span>${q.topo}<span class="qorig">Na matéria: ${esc(q.num)}</span></div>
-    ${q.corpo}<ul class="alts" id="alts">${q.alts}</ul><div class="actions" id="acoes"></div><div id="after" aria-live="polite">${q.depois}</div>`;
-  x.c ? respondida(x) : pergunta(x);
+    ${q.corpo}${!feita(x) && ops().quick ? `<div class="dupnote">Estudo Rápido: só duas alternativas — uma é a correta.</div>` : ""}<ul class="alts" id="alts">${q.alts}</ul><div class="actions" id="acoes"></div><div id="after" aria-live="polite">${q.depois}</div>`;
+  feita(x) ? respondida(x) : pergunta(x);
 }
 function pergunta(x){
   const alts = [...document.querySelectorAll("#alts .alt")];
@@ -396,17 +503,21 @@ function pergunta(x){
   $("#resp").onclick = ()=>responder(x);
   if($("#pula")) $("#pula").onclick = ()=>ir(proxima(G.sim, G.sim.cur));
 }
-async function responder(x){
-  if(!marcada || x.c) return;
+async function responder(x, esgotou){          // esgotou: o tempo acabou — vale a alternativa marcada, se houver
+  if((!marcada && !esgotou) || feita(x)) return;
+  const c = marcada, rapido = RAPIDA, vez = VEZ;
+  if(!esgotou) paraTempo();
   $("#resp").disabled = true;
-  let o; try{ o = (await pagina(x.p)).s; }catch(e){ $("#resp").disabled = false; return; }
-  const c = marcada, q = o.corrige(x.id, c); if(!q || x.c) return;
-  const ok = marca(o.meta.key, x.id, c, q.ok);
-  x.c = c; x.ok = q.ok; const g = salva();
+  let o; try{ o = (await pagina(x.p)).s; }catch(e){ if(vez===VEZ && $("#resp")) $("#resp").disabled = false; return; }
+  const q = o.corrige(x.id, c, rapido, x.w, esgotou); if(!q || feita(x)) return;
+  const ok = marca(o.meta.key, x.id, q.registro);
+  x.c = c; x.ok = q.ok; x.q = rapido; if(!rapido) delete x.w; if(esgotou) x.to = true;
+  const g = salva(); if(vez!==VEZ || TELA!=="questao") return;
   const s = G.sim, f = feitos(s), ch = document.querySelectorAll(".andamento .chip b");
   ch[0].textContent = f; ch[1].textContent = certos(s); $(".andamento .bar i").style.width = 100*f/s.itens.length + "%"; $(".andamento .bar").setAttribute("aria-valuenow", f);
   $(".mapa .nums").parentNode.querySelector(`button[data-i="${s.cur}"]`).classList.add(q.ok ? "ok" : "no");
-  desenha(q, x); if(!ok || !g) avisoGravar();
+  desenha(q, x); pintaOpcoes(); if(!ok || !g) avisoGravar();
+  if(esgotou) $("#after .result").scrollIntoView({behavior:"smooth", block:"nearest"});
 }
 function respondida(x){
   document.querySelectorAll("#alts .alt").forEach(a=>{ a.removeAttribute("tabindex"); a.removeAttribute("role"); });
@@ -429,8 +540,8 @@ function encerrar(){
 
 /* ---------- tela 3: resultado ---------- */
 function telaResultado(){
-  TELA = "resultado"; VEZ++; const s = G.sim, n = s.itens.length, ok = certos(s), f = feitos(s);
-  const mats = [...new Set(s.itens.map(x=>x.p))].map(p=>{ const v = s.itens.filter(x=>x.p===p); return {p, n:v.length, ok:v.filter(x=>x.ok).length, f:v.filter(x=>x.c).length}; });
+  TELA = "resultado"; VEZ++; paraTempo(); const s = G.sim, n = s.itens.length, ok = certos(s), f = feitos(s);
+  const mats = [...new Set(s.itens.map(x=>x.p))].map(p=>{ const v = s.itens.filter(x=>x.p===p); return {p, n:v.length, ok:v.filter(x=>x.ok).length, f:v.filter(feita).length}; });
   $("#sub").textContent = "Resultado do simulado.";
   $("#tela").innerHTML = `<section class="card"><h2>Resultado</h2>
       <div class="placar"><b>${ok} de ${n}</b><span>${Math.round(100*ok/n)}% de acertos${f<n ? ` · ${plural(n-f, "questão sem resposta", "questões sem resposta")}` : ""}</span></div>
@@ -441,7 +552,7 @@ function telaResultado(){
 }
 
 document.addEventListener("keydown", e=>{
-  if(TELA!=="questao" || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  if(TELA!=="questao" || e.ctrlKey || e.metaKey || e.altKey || (/^(TEXTAREA|SELECT)$/.test(e.target.tagName) || (e.target.tagName==="INPUT" && e.target.type!=="checkbox"))) return;
   const k = e.key.toUpperCase();
   if(/^[A-E]$/.test(k)){ const li = [...document.querySelectorAll("#alts .alt:not(.done)")].find(a=>a.dataset.l.toUpperCase()===k); if(li) li.click(); }
   else if(e.key==="Enter" && !e.target.closest("button, a, summary, details")){ const r = $("#resp"), p = $("#prox"); if(r && !r.disabled){ e.preventDefault(); r.click(); } else if(p){ e.preventDefault(); p.click(); } }

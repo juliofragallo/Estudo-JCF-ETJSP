@@ -751,7 +751,7 @@ const DATA = {tabs:[
     statsTitle:"Artigos mais cobrados — Questões NEAF Concursos"},
   {id:"todas", title:"Todas as Questões", hide:true, questions:[],
     statsTitle:"Artigos mais cobrados — Todas as Questões",
-    extra:"Reúne as questões das abas VUNESP e NEAF (as Questões Inéditas IA ficam de fora). A etiqueta ao lado do número mostra a aba e o número de origem; o progresso e as questões ocultas desta aba são independentes das outras."},
+    extra:"Reúne as questões das abas VUNESP e NEAF (as Questões Inéditas IA ficam de fora). A etiqueta ao lado do número mostra a aba de origem; o progresso e as questões ocultas desta aba são independentes das outras."},
   {id:"ia", title:"Questões Inéditas IA", ce:true, hide:true, hideLabel:"Ocultar / excluir questão", questions:iaQs,
     statsTitle:"Artigos mais cobrados — Questões Inéditas IA",
     extra:"Se discordar do gabarito ou do enunciado, use “Ocultar / excluir questão”: ela sai da rotação desta aba e pode ser restaurada no botão “Ocultas”."}
@@ -760,7 +760,7 @@ const DATA = {tabs:[
 // Todas: cópia das questões das outras abas, exceto as Inéditas IA (ids próprios -> progresso independente)
 (()=>{ const T = DATA.tabs.find(t=>t.id==="todas"), qs = T.questions;
   DATA.tabs.filter(t=>t.id!=="todas" && t.id!=="ia" && !t.ce).forEach(t=>t.questions.forEach(q=>qs.push(Object.assign({}, q,
-    {id:"t-" + q.id, n:qs.length + 1, from:t.title.replace(/^Questões\s+/, "") + " · Questão " + q.n}))));
+    {id:"t-" + q.id, n:qs.length + 1, from:t.title.replace(/^Questões\s+/, "").replace(/\s+Concursos$/, ""), srcN:q.n}))));
   if(!qs.length) T.empty = true;
 })();
 
@@ -768,7 +768,9 @@ const DATA = {tabs:[
 const __dupNorm = q => fold(q.stem.join(" ") + "|" + q.alts.map(a=>a.t).join("|")).replace(/[^a-z0-9|]/g,"");
 DATA.tabs.forEach(t=>{
   const g = new Map(); t.questions.forEach(q=>{ const k = __dupNorm(q); if(!g.has(k)) g.set(k, []); g.get(k).push(q); });
-  t.questions.forEach(q=>{ const o = g.get(__dupNorm(q)).filter(x=>x!==q); if(o.length) q.dup = o.map(x=>x.n).join(", "); });
+  t.questions.forEach(q=>{ const o = g.get(__dupNorm(q)).filter(x=>x!==q);
+    if(t.id==="todas") q.rep = o.map(x=>`${x.from}, questão ${x.srcN}` + (x.n!==x.srcN ? ` (nº ${x.n} nesta aba)` : ""));   // repetidas entre as abas de origem
+    else if(o.length) q.dup = o.map(x=>x.n).join(", "); });
 });
 
 // ---------- persistência (localStorage; a página continua funcionando sem ela) ----------
@@ -1018,7 +1020,8 @@ function renderStatsView(){
     <div id="statsList">${stats.map(x=>{
       const pct = Math.max(6, Math.round((x.count / max) * 100));
       const chips = x.questions.map(n=>{ const q = byNum.get(n), a = q && s.answered[q.id];
-        return `<button type="button" data-q="${q?q.id:""}" class="${a ? (a.ok?"ok":"no") : ""}" title="Abrir a questão ${n}">${n}</button>`; }).join("");
+        const lab = q && q.from ? `${q.from} ${q.srcN}` : n;
+        return `<button type="button" data-q="${q?q.id:""}" class="${a ? (a.ok?"ok":"no") : ""}" title="Abrir a questão ${n}">${esc(lab)}</button>`; }).join("");
       return `<div class="sbar" tabindex="0" role="button" aria-expanded="${!!open[x.article]}" data-a="${esc(x.article)}" title="${esc('Questões: ' + x.questions.join(', '))}">
         <div class="lab">${esc(x.article)}</div>
         <div class="trk"><div class="fill" style="width:${pct}%"><span class="bar-count">${x.count}</span></div></div>
