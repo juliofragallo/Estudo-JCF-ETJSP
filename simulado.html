@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulado · Meus Estudos</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📝</text></svg>">
+<style>
+/* mesmo padrão visual das páginas das matérias */
+:root{
+  --bg:#f6f7f9; --panel:#ffffff; --ink:#1c2230; --muted:#5d6678; --line:#dfe3ea;
+  --brand:#1f3864; --brand-soft:#e8eef8; --accent:#2e5395; --on:#ffffff;
+  --ok:#1e7a46; --ok-soft:#e6f4ec; --bad:#b3261e; --bad-soft:#fbeaea; --warn-soft:#fff6db; --warn:#9a5b00;
+  --chip:#eef1f6; --shadow:0 1px 2px rgba(20,30,50,.06),0 4px 14px rgba(20,30,50,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#11151c; --panel:#1a2029; --ink:#e7ebf2; --muted:#9aa4b5; --line:#2c3441;
+    --brand:#9db8ea; --brand-soft:#1f2a3d; --accent:#8fb0ec; --on:#0f1420;
+    --ok:#5fcf8f; --ok-soft:#16301f; --bad:#f08a82; --bad-soft:#3a1c1b; --warn-soft:#3a3218; --warn:#f0b54a;
+    --chip:#232b37; --shadow:0 1px 2px rgba(0,0,0,.3);
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:20px 16px 60px}
+.volta{font-size:.88rem;font-weight:600;color:var(--accent);text-decoration:none}
+.volta:hover{text-decoration:underline}
+h1{font-size:1.35rem;margin:6px 0 0;color:var(--brand);letter-spacing:.2px}
+h2{font-size:1.15rem;margin:0 0 6px;color:var(--brand)}
+.sub{margin:2px 0 0;color:var(--muted);font-size:.92rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:20px 22px;margin-top:18px}
+button.btn{font:inherit;font-weight:600;border-radius:9px;padding:9px 16px;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+button.btn.primary{background:var(--brand);border-color:var(--brand);color:var(--on)}
+button.btn:disabled{opacity:.45;cursor:not-allowed}
+button.btn.ghost{background:none}
+:is(button,a,input,summary,.alt):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;align-items:center}
+.hint{color:var(--muted);font-size:.8rem;margin-left:auto}
+.chip{background:var(--chip);border-radius:999px;padding:3px 11px;font-size:.86rem;color:var(--muted)}
+.chip b{color:var(--ink)}
+.mat .chip{display:inline-block;white-space:nowrap}
+.bar{height:6px;background:var(--chip);border-radius:3px;overflow:hidden}
+.bar > i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.aviso{background:var(--warn-soft);border-radius:10px;padding:10px 14px;margin-top:14px;font-size:.92rem}
+.aviso .actions{margin-top:10px}
+.nota{color:var(--muted);font-size:.82rem;margin:14px 0 0}
+.nota p{margin:4px 0}
+/* montar o simulado */
+.lista{list-style:none;margin:10px 0 0;padding:0}
+.lista li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.lista li:first-child{border-top:none}
+.lista label{flex:1;min-width:0;cursor:pointer}
+.lista .nm{display:block;font-weight:600}
+.lista .qt{display:block;font-size:.86rem;color:var(--muted)}
+.lista .qt.erro{color:var(--bad)} .lista .qt.lim{color:var(--warn);font-weight:600}
+.lista input{font:inherit;font-weight:700;width:76px;text-align:center;padding:8px 6px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.lista input:disabled{opacity:.45}
+.total{display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;bottom:0;background:var(--panel);border-top:1px solid var(--line);margin:8px -22px -20px;padding:14px 22px;border-radius:0 0 14px 14px}
+.total .soma{margin-right:auto;color:var(--muted)} .total .soma b{color:var(--ink);font-size:1.15rem}
+/* andamento */
+.andamento{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+.andamento .pos{font-weight:700;color:var(--brand);margin-right:auto}
+.andamento .bar{flex-basis:100%}
+details.mapa{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 16px}
+details.mapa summary{cursor:pointer;font-weight:700;color:var(--brand)}
+.grp{margin:12px 0 5px;font-size:.84rem;font-weight:700;color:var(--muted)}
+.nums{display:flex;flex-wrap:wrap;gap:6px}
+.nums button{font:inherit;font-size:.86rem;font-weight:700;min-width:38px;height:34px;padding:0 6px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.nums button.ok{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.nums button.no{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.nums button.at{box-shadow:0 0 0 2px var(--accent)}
+.nums button:disabled{opacity:.5;cursor:default}
+/* resultado */
+.placar{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:4px 0 14px}
+.placar b{font-size:2rem;line-height:1.1;color:var(--brand)}
+.mat{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:9px 0;border-top:1px solid var(--line)}
+.mat:first-of-type{border-top:none}
+.mat .v{font-weight:700;font-variant-numeric:tabular-nums}
+.mat .bar{grid-column:1/-1}
+.mat .bar > i{background:var(--ok)}
+/* questão (conteúdo vindo da página da matéria) */
+#q{overflow-wrap:anywhere}
+.qhead{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin-bottom:6px}
+.qnum{font-weight:700;color:var(--brand);font-size:1.08rem}
+.qorig{color:var(--muted);font-size:.86rem;overflow-wrap:anywhere}
+.meta{color:var(--muted);font-size:.82rem;margin:0 0 12px}
+.meta div{margin:1px 0}
+.stem p{margin:0 0 10px;text-align:justify}
+.stem p.item{padding-left:26px;text-indent:-26px}
+.stem img{max-width:100%;height:auto;border-radius:8px;margin:4px 0 10px;background:#fff}
+.alts{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.alt{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:11px;padding:10px 12px;cursor:pointer;background:var(--panel);transition:border-color .15s,background .15s}
+.alt > span:last-child{min-width:0;overflow-wrap:anywhere}
+.alt img{max-width:100%;height:auto;background:#fff}
+.alt:hover{border-color:var(--accent)}
+.alt .l{flex:0 0 28px;height:28px;border-radius:50%;border:1.5px solid var(--muted);display:grid;place-items:center;font-weight:700;font-size:.9rem;color:var(--muted)}
+.alt.sel{border-color:var(--accent);background:var(--brand-soft)} .alt.sel .l{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.alt.done{cursor:default}
+.alt.right{border-color:var(--ok);background:var(--ok-soft)} .alt.right .l{background:var(--ok);border-color:var(--ok);color:var(--on)}
+.alt.wrong{border-color:var(--bad);background:var(--bad-soft)} .alt.wrong .l{background:var(--bad);border-color:var(--bad);color:var(--on)}
+.result{margin-top:16px;border-radius:11px;padding:12px 14px;font-weight:600}
+.result.ok{background:var(--ok-soft);color:var(--ok)} .result.bad{background:var(--bad-soft);color:var(--bad)}
+.fund{margin-top:18px;border-top:1px solid var(--line);padding-top:14px;overflow-wrap:anywhere}
+.fund h3{margin:0 0 10px;font-size:1rem;color:var(--brand)}
+.fitem{border-left:4px solid var(--line);padding:8px 12px;margin:0 0 10px;background:var(--bg);border-radius:0 9px 9px 0}
+.fitem.g{border-left-color:var(--ok)}
+.ftop{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:3px}
+.tag{font-size:.74rem;font-weight:700;border-radius:6px;padding:1px 8px}
+.tag.g{background:var(--ok);color:var(--on)} .tag.x{background:var(--chip);color:var(--muted)} .tag.s,.srctag{background:var(--brand-soft);color:var(--brand)}
+.fitem .alttxt{font-size:.86rem;color:var(--muted);margin:0 0 4px}
+.fitem .exp{margin:0;white-space:pre-line}
+details.ref{margin-top:6px}
+details.ref summary{cursor:pointer;font-size:.84rem;color:var(--accent);font-weight:600}
+details.ref blockquote{margin:6px 0 2px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--panel);border-radius:0 8px 8px 0;font-size:.88rem}
+.srcs{font-size:.8rem;color:var(--muted);margin-top:8px}
+/* detalhes próprios de algumas matérias */
+.qtema{font-size:.78rem;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:var(--accent);margin:-4px 0 10px}
+.fnote{font-weight:400;font-size:.84rem}
+.meta .assunto,.lei{font-style:italic}
+.tag.srctag.QC{background:var(--warn-soft);color:var(--warn)} .tag.srctag.CM{background:var(--ok-soft);color:var(--ok)}
+.result .rtag{display:inline-block;margin-left:6px;font-size:.8rem;font-weight:600;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:1px 8px}
+.stem p.qimg{text-align:center}
+.fitem .fontes{margin:8px 0 0;font-size:.82rem;color:var(--muted)} .fitem .fontes a,.vlink a{color:var(--accent)}
+.vlink{margin:14px 0 0;font-size:.88rem} .vlink a{font-weight:600} .vlink span{color:var(--muted)}
+.gsrc{display:inline-block;margin-left:8px;font-size:.74rem;font-weight:800;letter-spacing:.2px;padding:2px 9px;border-radius:999px;vertical-align:middle;white-space:nowrap}
+.gsrc.banca{background:#dff3e4;color:#14532d;border:1px solid #9fd5ad} .gsrc.ia{background:#ede7fb;color:#4c1d95;border:1px solid #c9b8f2}
+.tag.w{background:#fff1c2;color:#6b4e00}
+@media (prefers-color-scheme: dark){.gsrc.banca{background:#123d24;color:#a7f0bf;border-color:#2c6e45}.gsrc.ia{background:#2c2250;color:#d6c8ff;border-color:#5b47a6}.tag.w{background:#4a3a0a;color:#ffe08a}}
+.meta .qhdr{display:flex;flex-wrap:wrap;gap:2px 14px} .meta .qhdr b{color:var(--ink);font-weight:600}
+.stem p.item.bul{padding-left:20px;text-indent:-14px}
+.meta.qmeta{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1px 16px}
+.prb{display:inline-block;align-self:center;font-size:.76rem;font-weight:800;border-radius:999px;padding:2px 8px;border:1px solid var(--line);color:var(--muted)}
+.prb.p-a{background:var(--bad);border-color:var(--bad);color:var(--on)} .prb.p-b{background:var(--brand-soft);border-color:var(--accent);color:var(--brand)} .prb.p-c{color:var(--muted)}
+details.ref .xnote{display:block;margin-top:6px;font-size:.78rem;color:var(--muted);font-style:italic}
+.fitem .ftop .tag.atag{margin-left:auto}
+.alt .tx{flex:1}
+footer{color:var(--muted);font-size:.78rem;margin-top:26px;text-align:center}
+.oficina{position:absolute;left:-9999px;top:0;width:900px;height:600px;border:0;visibility:hidden}
+@media (max-width:560px){.card{padding:16px 14px}.total{margin:8px -14px -16px;padding:12px 14px}.hint{display:none}.total .btn{flex:1}.total .soma{flex-basis:100%}}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="volta" href="index.html">‹ Meus Estudos</a>
+    <h1>Simulado</h1>
+    <p class="sub" id="sub"></p>
+  </header>
+  <main id="tela"></main>
+  <footer>As respostas ficam salvas neste aparelho e contam na aba “Todas” de cada matéria.</footer>
+</div>
+<script>
+(function(){
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = s => String(s==null ? "" : s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const plural = (n, um, varios) => `${n} ${n===1 ? um : varios}`;
+const CHAVE = "simulado-gerado-v1";          // simulado em andamento (ou o último terminado) e as últimas quantidades
+const FORA = ["revisao-tjsp.html", "simulado.html", "index.html"];   // cards sem banco de questões próprio
+
+/* ---------- o que fica guardado ---------- */
+function le(k){ try{ return JSON.parse(localStorage.getItem(k)) || {}; }catch(e){ return {}; } }
+function grava(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
+let G = le(CHAVE);                            // {qtd:{página:n}, sim:{itens:[{p,id,c,ok}], cur, fim}}
+const salva = () => grava(CHAVE, G);
+
+/* ---------- páginas das matérias ----------
+   O simulado não tem questões próprias: abre a página da matéria numa área invisível, em modo só leitura
+   (nada do que ela faz lá é gravado), e usa a lista da aba "Todas" e o próprio desenho da questão e da fundamentação. */
+let MATERIAS = [];                            // [{p, nome, meta, erro}] na ordem dos cards da tela inicial
+const SO_LEITURA = "<script>Storage.prototype.setItem=Storage.prototype.removeItem=Storage.prototype.clear=function(){};<\/script>";
+
+function ponte(){                             // roda DENTRO da página da matéria
+  try{
+    var T = (typeof TABS!=="undefined" && Array.isArray(TABS)) ? TABS : (typeof DATA_TABS!=="undefined" && DATA_TABS.tabs) ? DATA_TABS.tabs : DATA.tabs;
+    var todas = T.find(function(t){ return t.id==="todas"; });
+    if(!todas) return null;
+    var limpa = function(s){ return String(s==null ? "" : s).replace(/<[^>]+>/g, "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, ""); };
+    var parte = function(p){ return p && typeof p==="object" ? (p.img ? p.img.length + p.img.slice(-60) : limpa(p.html || p.txt)) : limpa(p); };
+    var resumo = function(s){ var a = 0xdeadbeef, b = 0x41c6ce57, i, c;      // cyrb53
+      for(i=0;i<s.length;i++){ c = s.charCodeAt(i); a = Math.imul(a^c, 2654435761); b = Math.imul(b^c, 1597334677); }
+      a = Math.imul(a^(a>>>16), 2246822507) ^ Math.imul(b^(b>>>13), 3266489909); b = Math.imul(b^(b>>>16), 2246822507) ^ Math.imul(a^(a>>>13), 3266489909);
+      return (4294967296*(2097151 & b) + (a>>>0)).toString(36); };
+    // mesma questão = mesmo enunciado e mesmas alternativas
+    var assin = function(q){ return resumo([].concat(q.stem||[]).map(parte).join("") + "#" + (q.img ? q.img.length : "") + "#" + (q.alts||[]).map(function(a){ return limpa(a.t || a.h) || parte(a.h); }).sort().join("|")); };
+    var lista = function(t){ return (t.questions||[]).map(function(q){ return [String(q.id), assin(q)]; }); };
+    var certa = function(q, l){ return typeof isGab==="function" ? !!isGab(q, l) : l===q.gab; };
+    var abre = function(id){
+      var q = todas.questions.find(function(x){ return String(x.id)===id; });
+      if(!q) return null;
+      TAB = "todas"; selected = null;
+      STORE.todas = {answered:{}, cur:q.id, wrong:null, quick:false, active:null};   // sem filtros: só na memória desta área
+      render();
+      return STORE.todas.cur===q.id && document.querySelector("#main #alts") ? q : null;
+    };
+    var copia = function(){
+      var m = document.querySelector("#main .card").cloneNode(true), h = function(s){ var e = m.querySelector(s); return e ? e.innerHTML : ""; };
+      m.querySelectorAll(".alt .x, .goto, .dupnote, .actions, .hint, script").forEach(function(e){ e.remove(); });
+      m.querySelectorAll(".teolink").forEach(function(e){ (e.closest("p") || e).remove(); });
+      m.querySelectorAll("[id]").forEach(function(e){ if(e.id!=="alts" && e.id!=="after") e.removeAttribute("id"); });
+      var n = m.querySelector(".qnum"), num = n ? n.textContent.trim() : ""; if(n) n.remove();
+      var topo = h(".qhead"), alts = h("#alts"), depois = h("#after");
+      ["#after", "#alts", ".qhead"].forEach(function(s){ var e = m.querySelector(s); if(e) e.remove(); });
+      return {num:num, topo:topo, corpo:m.innerHTML, alts:alts, depois:depois};
+    };
+    var tabs = {};
+    T.forEach(function(t){ if(t.id!=="todas" && !t.ce) tabs[t.id] = lista(t); });
+    return {
+      meta: {key:KEY, todas:lista(todas), tabs:tabs},
+      questao: function(id){ return abre(id) ? copia() : null; },
+      corrige: function(id, l){ var q = abre(id); if(!q) return null; showAnswer(q, l); var r = copia(); r.ok = certa(q, l); return r; }
+    };
+  }catch(e){ return {falha:String(e && e.message || e)}; }
+}
+
+async function baixa(p){
+  let r; try{ r = await fetch(encodeURIComponent(p), {cache:"no-cache"}); }catch(e){ throw new Error("sem conexão"); }
+  if(!r.ok) throw new Error(r.status===404 ? "página não encontrada" : "erro " + r.status);
+  return r.text();
+}
+function monta(html){                         // devolve {w, f}: a página da matéria viva na área invisível
+  return new Promise((sim, nao)=>{
+    const f = document.createElement("iframe");
+    f.className = "oficina"; f.tabIndex = -1; f.setAttribute("aria-hidden", "true"); f.title = "Página da matéria";
+    const lim = setTimeout(()=>{ f.remove(); nao(new Error("a página demorou demais para abrir")); }, 45000);
+    f.onload = ()=>{ clearTimeout(lim); const s = f.contentWindow.__sim;
+      if(s && !s.falha) return sim({s, f});
+      f.remove(); nao(new Error(s && s.falha ? "não consegui ler as questões" : "sem banco de questões")); };
+    const i = html.search(/<head[^>]*>/i), c = i<0 ? 0 : i + html.slice(i).match(/<head[^>]*>/i)[0].length;
+    f.srcdoc = html.slice(0, c) + SO_LEITURA + html.slice(c) + "<script>window.__sim=(" + ponte.toString() + ")();<\/script>";
+    document.body.append(f);
+  });
+}
+const VIVAS = new Map();                      // páginas abertas durante o simulado (no máximo 3 por vez)
+function pagina(p){
+  if(VIVAS.has(p)){ const v = VIVAS.get(p); VIVAS.delete(p); VIVAS.set(p, v); return v; }
+  const v = baixa(p).then(monta);
+  VIVAS.set(p, v); v.catch(()=>VIVAS.delete(p));
+  while(VIVAS.size>3){ const [k, x] = VIVAS.entries().next().value; VIVAS.delete(k); x.then(o=>o.f.remove(), ()=>{}); }
+  return v;
+}
+
+/* ---------- não resolvidas ----------
+   Conta como resolvida a questão respondida em QUALQUER aba da matéria (NEAF, VUNESP, CheckMate, Todas…).
+   Questão repetida conta uma vez só. As ocultas ficam de fora. */
+function situacao(meta){
+  const S = le(meta.key), feitas = new Set(), oc = (t, id)=>!!((S[t]||{}).hidden||{})[id];
+  const origem = new Map();                   // assinatura → cópias nas outras abas, na ordem
+  Object.entries(meta.tabs).forEach(([t, qs])=>{ const a = (S[t]||{}).answered || {};
+    qs.forEach(([id, k])=>{ if(a[id]) feitas.add(k); if(!origem.has(k)) origem.set(k, []); origem.get(k).push([t, id]); }); });
+  const a = (S.todas||{}).answered || {}; meta.todas.forEach(([id, k])=>{ if(a[id]) feitas.add(k); });
+  const vez = {}, livres = new Map(), todas = new Set();
+  meta.todas.forEach(([id, k])=>{
+    const o = (origem.get(k)||[])[vez[k] = (vez[k]===undefined ? 0 : vez[k]+1)];
+    if(oc("todas", id) || (o && oc(o[0], o[1]))) return;
+    todas.add(k); if(!feitas.has(k) && !livres.has(k)) livres.set(k, id);
+  });
+  return {livres:[...livres.values()], total:todas.size};
+}
+function sorteia(lista, n){
+  const v = lista.slice();
+  for(let i=v.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [v[i], v[j]] = [v[j], v[i]]; }
+  return v.slice(0, n);
+}
+function marca(key, id, c, ok){               // mesmo registro que a página da matéria grava ao responder na aba "Todas"
+  const S = le(key);
+  if(!S.todas) S.todas = {answered:{}, cur:null, wrong:null, quick:false, active:null};
+  if(!S.todas.answered) S.todas.answered = {};
+  S.todas.answered[id] = {c, ok, q:false, w:null, t:Date.now()};
+  return grava(key, S) && !!(((le(key).todas||{}).answered||{})[id]);
+}
+
+/* ---------- tela 1: montar o simulado ---------- */
+let TELA = "";
+const nomeDe = p => (MATERIAS.find(m=>m.p===p) || {}).nome || p.replace(/\.html$/i, "");
+const feitos = s => s.itens.filter(i=>i.c).length;
+const certos = s => s.itens.filter(i=>i.ok).length;
+
+async function carregaLista(){
+  const d = new DOMParser().parseFromString(await baixa("index.html"), "text/html");
+  MATERIAS = [...d.querySelectorAll("a.card")].map(a=>({p:decodeURIComponent(a.getAttribute("href")), nome:a.querySelector("h2").textContent.trim()}))
+    .filter(m=>!FORA.includes(m.p) && !/^[a-z]+:|^\/\//i.test(m.p));
+}
+function telaMontar(){
+  TELA = "montar"; $("#sub").textContent = "Escolha quantas questões quer de cada matéria. O sorteio usa só as que você ainda não resolveu.";
+  const s = G.sim;
+  $("#tela").innerHTML = (s ? `<div class="aviso" id="antigo">${s.fim ? `Último simulado: <b>${certos(s)} de ${s.itens.length}</b> acertos.` : `Você tem um simulado em andamento: <b>${feitos(s)} de ${s.itens.length}</b> respondidas.`}
+      <div class="actions"><button type="button" class="btn" id="cont">${s.fim ? "Ver resultado" : "Continuar simulado"}</button></div></div>` : "") +
+    `<form class="card" id="form" novalidate><h2>Questões por matéria</h2>
+      <ul class="lista">${MATERIAS.map((m, i)=>`<li><label for="q${i}"><span class="nm">${esc(m.nome)}</span><span class="qt" id="t${i}">Contando…</span></label>
+        <input id="q${i}" data-i="${i}" type="number" inputmode="numeric" min="0" step="1" placeholder="0" disabled aria-describedby="t${i}"></li>`).join("")}</ul>
+      <div class="total"><span class="soma" id="soma" role="status"></span><button type="submit" class="btn primary" id="gerar" disabled>Gerar simulado</button></div></form>
+    <div id="conf"></div>
+    <div class="nota"><p>Questões repetidas contam uma vez só e as que você ocultou ficam de fora.</p>
+      <p>Enquanto responde, não deixe a página de uma matéria aberta em outra aba: ela pode gravar por cima e apagar as marcas do simulado.</p></div>`;
+  if(s) $("#cont").onclick = ()=>s.fim ? telaResultado() : telaQuestao();
+  MATERIAS.forEach((m, i)=>{ const c = $("#q"+i); c.oninput = ()=>{ linha(i); soma(); }; c.onblur = ()=>{ ajusta(i); soma(); }; c.onfocus = ()=>c.select(); linha(i, true); });
+  $("#form").onsubmit = e=>{ e.preventDefault(); gerar(false); };
+  soma();
+}
+const quer = i => { const n = parseInt($("#q"+i).value, 10); return n>0 ? n : 0; };
+function linha(i, primeira){                  // situação de uma matéria: contando, pronta ou com erro
+  const m = MATERIAS[i], t = $("#t"+i), c = $("#q"+i); if(!t) return;
+  t.className = "qt";
+  if(m.erro){ t.textContent = m.erro==="sem banco de questões" ? "Sem questões" : `Não carregou (${m.erro})`; if(m.erro!=="sem banco de questões") t.className = "qt erro"; c.disabled = true; c.value = ""; return; }
+  if(!m.meta) return;
+  const x = m.sit = situacao(m.meta), n = x.livres.length;
+  c.disabled = !n; c.max = n;
+  if(primeira && n && (G.qtd||{})[m.p]) c.value = Math.min(n, G.qtd[m.p]);
+  if(!m.meta.todas.length) t.textContent = "0 questões — a aba “Todas” desta matéria ainda está vazia";
+  else if(!n) t.textContent = x.total ? `Você já resolveu todas as ${x.total}` : "Todas as questões estão ocultas";
+  else if(quer(i)>n){ t.textContent = `Só há ${plural(n, "questão não resolvida", "questões não resolvidas")}: vou usar ${n}`; t.className = "qt lim"; }
+  else t.textContent = `${plural(n, "não resolvida", "não resolvidas")} de ${x.total}`;
+  if(!n) c.value = "";
+}
+function ajusta(i){ const c = $("#q"+i), m = MATERIAS[i]; if(!c || !m.sit) return; const n = Math.min(quer(i), m.sit.livres.length); c.value = n || ""; }
+function soma(){
+  if(TELA!=="montar") return;
+  const tot = MATERIAS.reduce((a, m, i)=>a + (m.sit ? Math.min(quer(i), m.sit.livres.length) : 0), 0), falta = MATERIAS.some(m=>!m.meta && !m.erro);
+  $("#soma").innerHTML = `Total: <b>${tot}</b> ${tot===1 ? "questão" : "questões"}${falta ? " · contando as matérias…" : ""}`;
+  $("#gerar").disabled = !tot || falta;
+}
+function gerar(confirmado){
+  MATERIAS.forEach((m, i)=>{ if(m.meta) linha(i); });     // relê o que está resolvido neste momento
+  const qtd = {}; MATERIAS.forEach((m, i)=>{ if(m.sit){ const n = Math.min(quer(i), m.sit.livres.length); if(n) qtd[m.p] = n; } });
+  if(!Object.keys(qtd).length) return soma();
+  if(!confirmado && G.sim && !G.sim.fim){
+    $("#conf").innerHTML = `<div class="aviso" role="alert">Gerar um novo descarta o simulado em andamento. As questões que você já respondeu continuam marcadas como resolvidas.
+      <div class="actions"><button type="button" class="btn primary" id="cs">Gerar um novo</button><button type="button" class="btn ghost" id="cn">Cancelar</button></div></div>`;
+    $("#cs").onclick = ()=>gerar(true); $("#cn").onclick = ()=>{ $("#conf").innerHTML = ""; }; $("#cs").focus(); return;
+  }
+  const itens = MATERIAS.flatMap(m=>qtd[m.p] ? sorteia(m.sit.livres, qtd[m.p]).map(id=>({p:m.p, id})) : []);
+  G = {qtd, sim:{itens, cur:0, fim:false, em:Date.now()}};
+  if(!salva()) return avisoGravar();
+  telaQuestao();
+}
+function avisoGravar(){ $("#tela").insertAdjacentHTML("afterbegin", `<div class="aviso" role="alert">Não consegui salvar neste navegador (memória cheia ou modo anônimo). O que você responder agora pode não ficar marcado na matéria.</div>`); }
+
+async function conta(){                       // abre uma página por vez, para não pesar no celular
+  const textos = MATERIAS.map(m=>baixa(m.p)); textos.forEach(t=>t.catch(()=>{}));
+  for(let i=0;i<MATERIAS.length;i++){
+    const m = MATERIAS[i];
+    try{ const o = await monta(await textos[i]); m.meta = JSON.parse(JSON.stringify(o.s.meta)); o.f.remove(); }
+    catch(e){ m.erro = e.message || "erro"; }
+    textos[i] = null;
+    if(TELA==="montar"){ linha(i, true); soma(); }
+  }
+}
+
+/* ---------- tela 2: questões ---------- */
+let marcada = null, VEZ = 0;
+function mapa(s){
+  let h = "", ult = null;
+  s.itens.forEach((x, i)=>{ if(x.p!==ult){ h += (ult===null ? "" : "</div>") + `<p class="grp">${esc(nomeDe(x.p))}</p><div class="nums">`; ult = x.p; }
+    h += `<button type="button" data-i="${i}" class="${x.c ? (x.ok ? "ok" : "no") : ""}${i===s.cur && TELA==="questao" ? " at" : ""}" ${s.fim && !x.c ? "disabled" : ""} aria-label="Questão ${i+1}, ${x.c ? (x.ok ? "certa" : "errada") : "sem resposta"}">${i+1}</button>`; });
+  return h + "</div>";
+}
+const ligaMapa = () => document.querySelectorAll(".nums button").forEach(b=>b.onclick = ()=>{ G.sim.cur = +b.dataset.i; salva(); telaQuestao(); window.scrollTo({top:0}); });
+function proxima(s, de){                      // próxima sem resposta depois da atual; volta ao início se preciso
+  const n = s.itens.length; for(let k=1;k<=n;k++){ const i = (de+k)%n; if(!s.itens[i].c && i!==de) return i; } return -1;
+}
+async function telaQuestao(){
+  TELA = "questao"; const s = G.sim, i = s.cur, x = s.itens[i], vez = ++VEZ; marcada = null;
+  const f = feitos(s), n = s.itens.length;
+  $("#sub").textContent = s.fim ? "Simulado encerrado. Você está revendo as questões." : "Cada resposta já fica marcada na matéria.";
+  $("#tela").innerHTML = `<div class="andamento"><span class="pos">Questão ${i+1} de ${n}</span><span class="chip">Respondidas <b>${f}</b></span><span class="chip">Acertos <b>${certos(s)}</b></span>
+      <div class="bar" role="progressbar" aria-label="Respondidas" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${f}"><i style="width:${100*f/n}%"></i></div></div>
+    <article class="card" id="q"><p class="sub">Abrindo ${esc(nomeDe(x.p))}…</p></article>
+    <details class="mapa"><summary>Mapa das questões</summary>${mapa(s)}</details>
+    <div class="actions"><button type="button" class="btn ghost" id="enc">${s.fim ? "Voltar ao resultado" : "Encerrar simulado"}</button></div><div id="conf"></div>`;
+  ligaMapa(); $("#enc").onclick = encerrar;
+  let o; const erro = t => { $("#q").innerHTML = `<h2>${esc(nomeDe(x.p))}</h2><p>${t}</p><div class="actions"><button type="button" class="btn primary" id="deNovo">Tentar de novo</button>${s.fim ? "" : `<button type="button" class="btn ghost" id="tira">Tirar do simulado</button>`}</div>`;
+    $("#deNovo").onclick = telaQuestao; if($("#tira")) $("#tira").onclick = ()=>tirar(i); };
+  try{ o = (await pagina(x.p)).s; }catch(e){ if(vez===VEZ) erro(`Não consegui abrir a página da matéria: ${esc(e.message)}. Confira a internet.`); return; }
+  if(vez!==VEZ || TELA!=="questao") return;
+  const q = x.c ? o.corrige(x.id, x.c) : o.questao(x.id);
+  if(!q) return erro("Esta questão não está mais na aba “Todas” da matéria.");
+  desenha(q, x);
+  const pr = proxima(s, i); if(!s.fim && pr>=0) pagina(s.itens[pr].p).catch(()=>{});   // adianta a página da próxima
+}
+function desenha(q, x){
+  $("#q").innerHTML = `<div class="qhead"><span class="qnum">${esc(nomeDe(x.p))}</span>${q.topo}<span class="qorig">Na matéria: ${esc(q.num)}</span></div>
+    ${q.corpo}<ul class="alts" id="alts">${q.alts}</ul><div class="actions" id="acoes"></div><div id="after" aria-live="polite">${q.depois}</div>`;
+  x.c ? respondida(x) : pergunta(x);
+}
+function pergunta(x){
+  const alts = [...document.querySelectorAll("#alts .alt")];
+  $("#acoes").innerHTML = `<button type="button" class="btn primary" id="resp" disabled>Responder</button>${proxima(G.sim, G.sim.cur)>=0 ? `<button type="button" class="btn ghost" id="pula">Pular</button>` : ""}<span class="hint">Teclas: letra da alternativa, Enter responde</span>`;
+  const escolhe = li => { marcada = li.dataset.l; alts.forEach(a=>{ a.classList.toggle("sel", a===li); a.setAttribute("aria-pressed", String(a===li)); }); $("#resp").disabled = false; };
+  alts.forEach(li=>{ li.tabIndex = 0; li.setAttribute("role", "button"); li.setAttribute("aria-pressed", "false"); li.onclick = ()=>escolhe(li);
+    li.onkeydown = e=>{ if(e.key===" " || (e.key==="Enter" && marcada!==li.dataset.l)){ e.preventDefault(); e.stopPropagation(); escolhe(li); } }; });
+  $("#resp").onclick = ()=>responder(x);
+  if($("#pula")) $("#pula").onclick = ()=>ir(proxima(G.sim, G.sim.cur));
+}
+async function responder(x){
+  if(!marcada || x.c) return;
+  $("#resp").disabled = true;
+  let o; try{ o = (await pagina(x.p)).s; }catch(e){ $("#resp").disabled = false; return; }
+  const c = marcada, q = o.corrige(x.id, c); if(!q || x.c) return;
+  const ok = marca(o.meta.key, x.id, c, q.ok);
+  x.c = c; x.ok = q.ok; const g = salva();
+  const s = G.sim, f = feitos(s), ch = document.querySelectorAll(".andamento .chip b");
+  ch[0].textContent = f; ch[1].textContent = certos(s); $(".andamento .bar i").style.width = 100*f/s.itens.length + "%"; $(".andamento .bar").setAttribute("aria-valuenow", f);
+  $(".mapa .nums").parentNode.querySelector(`button[data-i="${s.cur}"]`).classList.add(q.ok ? "ok" : "no");
+  desenha(q, x); if(!ok || !g) avisoGravar();
+}
+function respondida(x){
+  document.querySelectorAll("#alts .alt").forEach(a=>{ a.removeAttribute("tabindex"); a.removeAttribute("role"); });
+  const s = G.sim, p = s.fim ? -1 : proxima(s, s.cur);
+  const rot = s.fim ? "Voltar ao resultado" : p>=0 ? "Próxima questão" : "Ver resultado";
+  const vai = ()=>p>=0 ? ir(p) : encerrar();
+  $("#acoes").innerHTML = `<button type="button" class="btn primary" id="prox">${rot}</button>`;
+  $("#after").insertAdjacentHTML("beforeend", `<div class="actions"><button type="button" class="btn primary" id="prox2">${rot}</button></div>`);
+  $("#prox").onclick = $("#prox2").onclick = vai; $("#prox").focus({preventScroll:true});
+}
+function ir(i){ if(i<0) return; G.sim.cur = i; salva(); telaQuestao(); window.scrollTo({top:0}); }
+function tirar(i){ const s = G.sim; s.itens.splice(i, 1); if(!s.itens.length){ delete G.sim; salva(); return telaMontar(); } s.cur = Math.min(i, s.itens.length-1); salva(); telaQuestao(); }
+function encerrar(){
+  const s = G.sim, falta = s.itens.length - feitos(s);
+  if(s.fim || !falta){ s.fim = true; salva(); return telaResultado(); }
+  $("#conf").innerHTML = `<div class="aviso" role="alert">${falta===1 ? "Falta 1 questão, que continua" : `Faltam ${falta} questões, que continuam`} como não resolvida${falta===1 ? "" : "s"} na matéria.
+    <div class="actions"><button type="button" class="btn primary" id="cs">Encerrar e ver resultado</button><button type="button" class="btn ghost" id="cn">Continuar respondendo</button></div></div>`;
+  $("#cs").onclick = ()=>{ s.fim = true; salva(); telaResultado(); }; $("#cn").onclick = ()=>{ $("#conf").innerHTML = ""; }; $("#cs").focus();
+}
+
+/* ---------- tela 3: resultado ---------- */
+function telaResultado(){
+  TELA = "resultado"; VEZ++; const s = G.sim, n = s.itens.length, ok = certos(s), f = feitos(s);
+  const mats = [...new Set(s.itens.map(x=>x.p))].map(p=>{ const v = s.itens.filter(x=>x.p===p); return {p, n:v.length, ok:v.filter(x=>x.ok).length, f:v.filter(x=>x.c).length}; });
+  $("#sub").textContent = "Resultado do simulado.";
+  $("#tela").innerHTML = `<section class="card"><h2>Resultado</h2>
+      <div class="placar"><b>${ok} de ${n}</b><span>${Math.round(100*ok/n)}% de acertos${f<n ? ` · ${plural(n-f, "questão sem resposta", "questões sem resposta")}` : ""}</span></div>
+      ${mats.map(m=>`<div class="mat"><span>${esc(nomeDe(m.p))}${m.f<m.n ? ` <span class="chip">${m.n-m.f} sem resposta</span>` : ""}</span><span class="v">${m.ok}/${m.n} · ${Math.round(100*m.ok/m.n)}%</span><div class="bar"><i style="width:${100*m.ok/m.n}%"></i></div></div>`).join("")}
+      <div class="actions"><button type="button" class="btn primary" id="novo">Novo simulado</button></div></section>
+    <section class="card"><h2>Rever as questões</h2><p class="sub">Toque no número para ver a questão com o gabarito e a fundamentação.</p>${mapa(s)}</section>`;
+  ligaMapa(); $("#novo").onclick = ()=>{ telaMontar(); window.scrollTo({top:0}); }; window.scrollTo({top:0});
+}
+
+document.addEventListener("keydown", e=>{
+  if(TELA!=="questao" || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  const k = e.key.toUpperCase();
+  if(/^[A-E]$/.test(k)){ const li = [...document.querySelectorAll("#alts .alt:not(.done)")].find(a=>a.dataset.l.toUpperCase()===k); if(li) li.click(); }
+  else if(e.key==="Enter" && !e.target.closest("button, a, summary, details")){ const r = $("#resp"), p = $("#prox"); if(r && !r.disabled){ e.preventDefault(); r.click(); } else if(p){ e.preventDefault(); p.click(); } }
+});
+document.addEventListener("visibilitychange", ()=>{ if(!document.hidden && TELA==="montar"){ MATERIAS.forEach((m, i)=>{ if(m.meta) linha(i); }); soma(); } });
+
+(async function(){
+  if(location.protocol==="file:"){ $("#tela").innerHTML = `<div class="aviso">O simulado funciona no site, não abrindo o arquivo direto da pasta. Acesse <a class="volta" href="https://juliofragallo.github.io/Estudo-JCF-ETJSP/simulado.html">juliofragallo.github.io/Estudo-JCF-ETJSP</a>.</div>`; return; }
+  $("#sub").textContent = "Carregando as matérias…";
+  try{ await carregaLista(); }
+  catch(e){ $("#sub").textContent = ""; $("#tela").innerHTML = `<div class="aviso">Não consegui carregar a lista de matérias (${esc(e.message)}). Confira a internet e recarregue a página.</div>`; return; }
+  if(G.sim && !(Array.isArray(G.sim.itens) && G.sim.itens.length)) delete G.sim;
+  telaMontar(); conta();
+})();
+})();
+</script>
+</body>
+</html>

@@ -736,7 +736,7 @@ const LEI = [];
 // ---------- índice da lei (texto dos dispositivos citados na fundamentação) ----------
 const LAWIDX = buildLawIndex(LEI);
 
-// ---------- questões: abas do modelo (VUNESP, NEAF, Todas, Inéditas IA); VUNESP e Todas sem conteúdo nesta página ----------
+// ---------- questões: abas do modelo (VUNESP, NEAF, Todas, Inéditas IA); VUNESP sem conteúdo; Todas = demais abas, menos as Inéditas IA ----------
 const neafQs = NEAF_RAW.map((q,i)=>({id:"n-"+(i+1), n:i+1, orig:q.source, meta:[], stem:[q.text],
   alts:q.alts.map(a=>({l:a[0], t:a[1], f:a[4], art:a[3]})), gab:q.correct,
   art:(q.alts.find(a=>a[0]===q.correct) || [])[3] || "", fontes:q.fontes || []}));
@@ -749,11 +749,20 @@ const DATA = {tabs:[
   {id:"vunesp", title:"Questões VUNESP", empty:true, questions:[]},
   {id:"neaf", title:"Questões NEAF Concursos", hide:true, questions:neafQs,
     statsTitle:"Artigos mais cobrados — Questões NEAF Concursos"},
-  {id:"todas", title:"Todas as Questões", empty:true, questions:[]},
+  {id:"todas", title:"Todas as Questões", hide:true, questions:[],
+    statsTitle:"Artigos mais cobrados — Todas as Questões",
+    extra:"Reúne as questões das abas VUNESP e NEAF (as Questões Inéditas IA ficam de fora). A etiqueta ao lado do número mostra a aba e o número de origem; o progresso e as questões ocultas desta aba são independentes das outras."},
   {id:"ia", title:"Questões Inéditas IA", ce:true, hide:true, hideLabel:"Ocultar / excluir questão", questions:iaQs,
     statsTitle:"Artigos mais cobrados — Questões Inéditas IA",
     extra:"Se discordar do gabarito ou do enunciado, use “Ocultar / excluir questão”: ela sai da rotação desta aba e pode ser restaurada no botão “Ocultas”."}
 ]};
+
+// Todas: cópia das questões das outras abas, exceto as Inéditas IA (ids próprios -> progresso independente)
+(()=>{ const T = DATA.tabs.find(t=>t.id==="todas"), qs = T.questions;
+  DATA.tabs.filter(t=>t.id!=="todas" && t.id!=="ia" && !t.ce).forEach(t=>t.questions.forEach(q=>qs.push(Object.assign({}, q,
+    {id:"t-" + q.id, n:qs.length + 1, from:t.title.replace(/^Questões\s+/, "") + " · Questão " + q.n}))));
+  if(!qs.length) T.empty = true;
+})();
 
 // questões repetidas dentro da mesma aba
 const __dupNorm = q => fold(q.stem.join(" ") + "|" + q.alts.map(a=>a.t).join("|")).replace(/[^a-z0-9|]/g,"");
