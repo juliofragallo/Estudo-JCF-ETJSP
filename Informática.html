@@ -63,6 +63,15 @@ button.btn.danger{color:var(--bad);border-color:var(--bad)}
 .alt .l{flex:0 0 28px;height:28px;border-radius:50%;border:1.5px solid var(--muted);display:grid;place-items:center;font-weight:700;font-size:.9rem;color:var(--muted)}
 .alt.sel{border-color:var(--accent);background:var(--brand-soft)} .alt.sel .l{background:var(--accent);border-color:var(--accent);color:#fff}
 .alt.done{cursor:default}
+/* riscar alternativa (✕) */
+.alt .x{flex:0 0 auto;margin-left:auto;border:none;background:none;color:var(--muted);cursor:pointer;font:inherit;font-size:.8rem;padding:2px 6px;border-radius:6px;align-self:flex-start}
+.alt .x:hover{background:var(--chip);color:var(--ink)}
+.alt .x:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.alt .tx{flex:1;min-width:0}
+.alt.struck .tx{text-decoration:line-through;color:var(--muted)}
+.alt.struck .tx img{opacity:.35}
+@media (max-width:560px){.alt .x{padding:6px 10px;margin:-4px -6px 0 0}}
+@media print{.alt .x{display:none!important}}
 .alt.right{border-color:var(--ok);background:var(--ok-soft)} .alt.right .l{background:var(--ok);border-color:var(--ok);color:#fff}
 .alt.wrong{border-color:var(--bad);background:var(--bad-soft)} .alt.wrong .l{background:var(--bad);border-color:var(--bad);color:#fff}
 .actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;align-items:center}
@@ -204,6 +213,22 @@ ul.tight{margin:4px 0;padding-left:20px}ul.tight li{margin:3px 0}
 .hidelist .hrow:first-of-type{border-top:none}
 .hidelist .hrow span{flex:1;color:var(--muted);min-width:0}
 .hidelist .hrow span b{color:var(--ink)}
+/* lista das questões respondidas (abre no contador "Respondidas") */
+#s-ans::after{content:" ▾";font-size:.8em}#s-ans[aria-expanded="true"]::after{content:" ▴"}
+#s-ans:focus-visible,.donelist button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.donelist .dtop{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.donelist .dtop h4{margin:0}
+.donelist .dinfo{margin:0 0 8px;font-size:.8rem;color:var(--muted)}
+.donelist .drows{max-height:420px;overflow:auto;margin:0;padding:2px;list-style:none}
+.donelist .drow{display:grid;grid-template-columns:38px 1fr auto;gap:2px 10px;align-items:start;width:100%;text-align:left;font:inherit;font-size:.86rem;color:var(--ink);background:none;border:none;border-top:1px solid var(--line);padding:8px 6px;cursor:pointer}
+.donelist li:first-child .drow{border-top:none}
+.donelist .drow:hover{background:var(--brand-soft)}
+.donelist .drow.cur{background:var(--brand-soft);box-shadow:inset 3px 0 0 var(--accent)}
+.donelist .dord{font-weight:700;color:var(--muted);text-align:right}
+.donelist .dtxt{min-width:0;overflow-wrap:anywhere}
+.donelist .dtxt small{display:block;color:var(--muted);font-size:.8rem}
+.donelist .tag.x.bad{color:var(--bad);background:var(--bad-soft)}
+@media print{.donelist{display:none!important}}
 .hidelist .hfoot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:.8rem;color:var(--muted)}
 button.btn.sm{padding:5px 12px;font-size:.84rem}
 .hidenote{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--warn-soft);border-radius:10px;padding:9px 14px;margin-top:18px;font-size:.92rem}
@@ -595,12 +620,13 @@ del.tc,.tc.del{text-decoration:line-through}
       <span class="tstat" id="tstat" hidden></span>
     </div>
     <div class="stats qonly">
-      <span class="chip">Respondidas <b id="s-done">0</b> de <b id="s-total">0</b></span>
+      <button type="button" class="chip chipbtn" id="s-ans" aria-expanded="false" aria-controls="donelist" title="Ver a lista das questões respondidas">Respondidas <b id="s-done">0</b> de <b id="s-total">0</b></button>
       <span class="chip">Acertos <b id="s-ok">0</b> <span id="s-pct"></span></span>
       <button type="button" class="chip chipbtn" id="s-hid" aria-expanded="false" title="Ver e restaurar as questões ocultas" hidden>Ocultas <b>0</b></button>
     </div>
     <button class="btn ghost danger qonly" id="reset">Reiniciar estudo</button>
     <div class="bar qonly"><i id="s-bar"></i></div>
+    <div class="hidelist donelist qonly" id="donelist" hidden></div>
     <div class="hidelist qonly" id="hidelist" hidden></div>
     <div class="confirm qonly" id="confirm">
       <span id="confirm-msg">Apagar o registro das questões respondidas desta aba?</span>
@@ -839,6 +865,7 @@ function st(tab){ if(!STORE[tab]) STORE[tab] = {answered:{}, cur:null, wrong:nul
 
 let TAB = (STORE._tab && DATA.tabs.some(t=>t.id===STORE._tab)) ? STORE._tab : DATA.tabs[0].id;
 let selected = null;
+let struck = new Set(), struckQ = null;   // alternativas riscadas na questão aberta (não são salvas)
 
 function tabData(){ return DATA.tabs.find(t=>t.id===TAB); }
 function qById(id){ return tabData().questions.find(q=>q.id===id); }
@@ -891,6 +918,32 @@ function renderHideList(){
   box.querySelectorAll("[data-un]").forEach(b=>b.onclick=()=>unhideQ(b.dataset.un, false));
   $("#un-all").onclick = ()=>{ hs.forEach(q=>delete hidMap()[q.id]); saveAll(); afterUnhide(); };
 }
+// ---------- lista das questões respondidas, na ordem em que foram respondidas (mesmas questões contadas no placar) ----------
+let DONEF = "all", DONETAB = null;   // filtro da lista (todas / acertos / erros) e aba em que ela foi aberta
+function doneQs(){ const s = st(TAB); return visQs().filter(q=>s.answered[q.id]).map(q=>({q, a:s.answered[q.id]})).sort((x,y)=>(x.a.t||0)-(y.a.t||0)).map((x,i)=>Object.assign(x, {i:i+1})); }
+function renderDoneList(){
+  const box = $("#donelist"), all = doneQs(), s = st(TAB), ok = all.filter(x=>x.a.ok).length, sel = temaSel();
+  const old = box.querySelector(".drows"), y = old ? old.scrollTop : 0;
+  const when = t => t ? new Date(t).toLocaleString("pt-BR", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"}) : "";
+  const cut = t => t.length>120 ? t.slice(0,117)+"…" : t;
+  const rows = all.filter(x=>DONEF==="all" || (DONEF==="ok")===!!x.a.ok);
+  const fb = (k, txt) => `<button type="button" data-f="${k}" class="${DONEF===k?"on":""}" aria-pressed="${DONEF===k}">${txt}</button>`;
+  box.innerHTML = `<div class="dtop"><h4>Questões respondidas${sel ? ` — ${esc(temaNome(sel))}` : ""}</h4>
+      <div class="seg" role="group" aria-label="Filtrar a lista">${fb("all", `Todas ${all.length}`)}${fb("ok", `Acertos ${ok}`)}${fb("no", `Erros ${all.length-ok}`)}</div></div>` +
+    (rows.length ? `<p class="dinfo">Na ordem em que você respondeu, da primeira para a última. Clique numa questão para refazê-la.</p>
+    <ol class="drows">${rows.map(({q, a, i})=>`<li><button type="button" class="drow${s.cur===q.id ? " cur" : ""}" data-q="${esc(q.id)}">
+      <span class="dord">${i}ª</span><span class="dtxt"><b>Questão ${q.n}</b> · ${esc(cut(stemText(q)))}
+        ${a.t ? `<small>Respondida em ${when(a.t)}</small>` : ""}</span>
+      <span class="tag ${a.ok ? "g" : "x bad"}">${a.ok ? "Acertou" : "Errou"}</span></button></li>`).join("")}</ol>`
+    : `<p class="dinfo">${!all.length ? "Nenhuma questão respondida ainda." : DONEF==="ok" ? "Nenhum acerto ainda." : "Nenhum erro até agora."}</p>`);
+  const ol = box.querySelector(".drows"); if(ol) ol.scrollTop = y;
+  box.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{ DONEF = b.dataset.f; renderDoneList(); const n = box.querySelector(`[data-f="${DONEF}"]`); if(n) n.focus(); });
+  box.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{ showDoneList(false); redoQ(b.dataset.q); });
+}
+// refazer: a questão abre em branco; o registro anterior só é trocado quando ela for respondida de novo
+function isDone(s, id){ return !!s.answered[id] && !(s.redo===id && s.cur===id); }
+function redoQ(id){ const s = st(TAB); stopTimer(); s.mode = "estudo"; s.cur = id; s.redo = id; s.active = null; s.wrong = null; selected = null; struckQ = null; saveAll(); render(); window.scrollTo({top:0}); }
+function showDoneList(on){ const box = $("#donelist"); DONETAB = TAB; box.hidden = !on; $("#s-ans").setAttribute("aria-expanded", String(on)); if(on) renderDoneList(); }
 function afterUnhide(){ const s = st(TAB); if(!s.cur) render(); else stats(); }
 const hideLabel = () => tabData().hideLabel || "Ocultar questão";
 function hideQ(q){
@@ -923,6 +976,7 @@ function stats(){
   $("#s-hid").hidden = !nh; $("#s-hid b").textContent = nh;
   if(!nh) $("#hidelist").hidden = true; else if(!$("#hidelist").hidden) renderHideList();
   $("#s-hid").setAttribute("aria-expanded", String(!$("#hidelist").hidden));
+  if(!$("#donelist").hidden){ if(DONETAB===TAB) renderDoneList(); else showDoneList(false); }
   // modo Estudo Aleatório / Estatísticas (só nas abas que têm estatísticas)
   $("#qmrow").hidden = !T.statsTitle;
   $("#qmode").querySelectorAll("button").forEach(b=>{ const on = b.dataset.m === (isStats() ? "stats" : "estudo"); b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
@@ -933,6 +987,7 @@ function stats(){
 
 function pickNext(){
   const s = st(TAB);
+  delete s.redo;
   const pend = visQs().filter(q=>!s.answered[q.id]);
   if(!pend.length){ s.cur=null; s.wrong=null; saveAll(); return null; }
   const q = pend[Math.floor(Math.random()*pend.length)];
@@ -959,7 +1014,7 @@ function render(){
   let q = s.cur ? qById(s.cur) : null;
   if(q && tabData().hide && hidMap()[q.id]) q = null;             // questão oculta -> sortear outra
   if(q && !inTema(q)) q = null;                                    // fora do tema escolhido -> sortear outra
-  if(q && s.answered[q.id] && s.active!==q.id) q = null;          // já respondida e fechada -> sortear outra
+  if(q && isDone(s, q.id) && s.active!==q.id) q = null;          // já respondida e fechada -> sortear outra
   if(!q) q = pickNext();
   if(!q){
     const vis = visQs(), n = vis.length, ok = vis.filter(x=>(s.answered[x.id]||{}).ok).length, tn = temaNome(temaSel());
@@ -970,7 +1025,8 @@ function render(){
       <p>${tn ? "Escolha outro tema no seletor acima, ou clique em <b>Reiniciar estudo</b> para apagar o registro deste tema e começar de novo." : "Clique em <b>Reiniciar estudo</b> para apagar o registro e começar de novo."}</p></div>`;
     return;
   }
-  const done = s.answered[q.id];
+  const done = isDone(s, q.id) ? s.answered[q.id] : null;
+  if(struckQ!==q.id || done){ struck = new Set(); struckQ = q.id; }   // outra questão: começa sem riscos
   let alts = q.alts;
   const quick = !tabData().ce && (done ? done.q : s.quick);
   if(quick){ const w = done ? done.w : wrongFor(q); alts = q.alts.filter(a=>a.l===q.gab || a.l===w); }
@@ -984,9 +1040,10 @@ function render(){
     ${meta?`<div class="meta">${meta}</div>`:""}
     ${q.rep ? (q.rep.length?`<div class="dupnote">Questão repetida — também aparece em: ${esc(q.rep.join("; "))}.</div>`:"")
             : (q.dup?`<div class="dupnote">Esta questão se repete no arquivo (igual à questão ${esc(q.dup)}).</div>`:"")}
+    ${!done && s.answered[q.id] ? `<div class="dupnote">Refazendo: o resultado anterior só muda quando você responder de novo.</div>` : ""}
     <div class="stem">${stem}</div>
     ${quick && !done ? `<div class="dupnote">Estudo Rápido: só duas alternativas — uma é a correta.</div>`:""}
-    <ul class="alts ${tabData().ce?"ce":""}" id="alts">${alts.map(a=>`<li class="alt" data-l="${a.l}" tabindex="0" role="button"><span class="l">${a.l}</span><span>${a.h ? a.h : esc(a.t)}</span></li>`).join("")}</ul>
+    <ul class="alts ${tabData().ce?"ce":""}" id="alts">${alts.map(a=>`<li class="alt${struck.has(a.l) ? " struck" : ""}" data-l="${a.l}" tabindex="0" role="button"><span class="l">${a.l}</span><span class="tx">${a.h ? a.h : esc(a.t)}</span>${done || tabData().ce ? "" : `<button type="button" class="x" data-x="${a.l}" title="Riscar/desriscar alternativa" aria-label="Riscar alternativa ${a.l}" aria-pressed="${struck.has(a.l)}">✕</button>`}</li>`).join("")}</ul>
     <div class="actions" id="actions"></div>
     <div id="after"></div></article>`;
   if(done) showAnswer(q, done.c, done.to); else ask(q);
@@ -997,8 +1054,15 @@ function ask(q){
   selected = null;
   document.querySelectorAll("#alts .alt").forEach(li=>{
     const choose = ()=>{ selected = li.dataset.l; document.querySelectorAll("#alts .alt").forEach(x=>x.classList.toggle("sel", x===li)); $("#answer").disabled=false; };
-    li.onclick = choose; li.onkeydown = e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); choose(); } };
+    li.onclick = e=>{ if(e.target.closest(".x")) return; choose(); };
+    li.onkeydown = e=>{ if(e.target.closest(".x")) return; if(e.key==="Enter"||e.key===" "){ e.preventDefault(); choose(); } };
   });
+  // riscar/desriscar: riscar a alternativa marcada também a desmarca
+  document.querySelectorAll("#alts .x").forEach(b=>b.onclick=e=>{ e.stopPropagation(); const l = b.dataset.x, li = b.closest(".alt");
+    if(struck.has(l)) struck.delete(l); else struck.add(l);
+    li.classList.toggle("struck", struck.has(l)); b.setAttribute("aria-pressed", String(struck.has(l)));
+    if(selected===l && struck.has(l)){ selected = null; li.classList.remove("sel"); $("#answer").disabled = true; }
+    b.blur(); });   // o foco sai do ✕ para Enter continuar respondendo
   const canHide = !!tabData().hide;
   $("#actions").innerHTML = `<button class="btn primary" id="answer" disabled>Responder</button>
      <button class="btn ghost" id="skip">Pular</button>${canHide?`<button class="btn ghost danger" id="hideq" title="Não mostrar mais esta questão nesta aba">${esc(hideLabel())}</button>`:""}
@@ -1014,7 +1078,7 @@ function answer(q){
   const s = st(TAB);
   const qk = !!s.quick && !tabData().ce;
   s.answered[q.id] = {c:selected, ok: selected===q.gab, q: qk, w: qk ? s.wrong : null, t: Date.now()};
-  s.active = q.id; saveAll(); stats(); showAnswer(q, selected);
+  delete s.redo; s.active = q.id; saveAll(); stats(); showAnswer(q, selected);
 }
 
 // referências da lei: caixa recolhível com o texto do dispositivo + atalho para a Lei Seca
@@ -1024,6 +1088,9 @@ function refsHtml(keys){
 }
 
 function showAnswer(q, chosen, to){
+  struck = new Set();
+  document.querySelectorAll("#alts .x").forEach(b=>b.remove());
+  document.querySelectorAll("#alts .alt").forEach(li=>li.classList.remove("struck"));
   document.querySelectorAll("#alts .alt").forEach(li=>{
     li.classList.add("done"); li.onclick=null; li.onkeydown=null; li.classList.remove("sel");
     if(li.dataset.l===q.gab) li.classList.add("right"); else if(li.dataset.l===chosen) li.classList.add("wrong");
@@ -1144,7 +1211,7 @@ function renderStatsView(){
 }
 function openQ(id){
   if(!id) return;
-  const s = st(TAB); stopTimer();
+  const s = st(TAB); stopTimer(); delete s.redo;
   const q = qById(id); if(q && !inTema(q)) delete s.tema;      // questão de outro tema: volta para "Todos os temas"
   if(hidMap()[id]){ unhideQ(id, true); return; }
   s.mode = "estudo"; s.cur = id; s.active = s.answered[id] ? id : null; saveAll(); render(); window.scrollTo({top:0});
@@ -1171,7 +1238,7 @@ function renderTimerCtl(){
   $("#timer").checked = c.on;
   $("#tmin").hidden = !c.on;
   $("#tmin").querySelectorAll("button").forEach(b=>{ const on = +b.dataset.m===c.min; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
-  const pending = s.cur && !s.answered[s.cur] && !isStats();
+  const pending = s.cur && !isDone(s, s.cur) && !isStats();
   let h = "";
   if(c.on && !TMR) h = `Inicia ao clicar em “Próxima questão”${pending?` · <button type="button" class="lnk" id="tnow">iniciar agora</button>`:""}`;
   else if(c.on && TMR) h = TMR.dur!==c.min*60000 ? `Novo tempo (${c.min} min) vale a partir da próxima questão` : "Contagem em andamento";
@@ -1182,7 +1249,7 @@ function renderTimerCtl(){
 function startTimer(){
   stopTimer();
   const c = tcfg(), s = st(TAB);
-  if(!c.on || !s.cur || s.answered[s.cur] || isStats()) return;
+  if(!c.on || !s.cur || isDone(s, s.cur) || isStats()) return;
   const dur = c.min*60000;
   TMR = {tab:TAB, id:s.cur, dur, end:Date.now()+dur};
   TMR.iv = setInterval(tick, 250);
@@ -1212,7 +1279,7 @@ function timeUp(){
   const p = $("#tpill"); p.classList.remove("run","warn"); p.classList.add("end");
   $("#tpill-l").textContent = "Tempo esgotado";
   const s = st(T.tab);
-  if(TAB===T.tab && s.cur===T.id && !s.answered[T.id] && !isStats()){ const q = qById(T.id); if(q) timeout(q); }
+  if(TAB===T.tab && s.cur===T.id && !isDone(s, T.id) && !isStats()){ const q = qById(T.id); if(q) timeout(q); }
   renderTimerCtl();
   pillHide = setTimeout(()=>p.classList.remove("show","end"), 6000);
 }
@@ -1222,7 +1289,7 @@ function timeout(q){
   const s = st(TAB), c = selected || null;
   const qk = !!s.quick && !tabData().ce;
   s.answered[q.id] = {c, ok: c===q.gab, q: qk, w: qk ? s.wrong : null, t: Date.now(), to: true};
-  s.active = q.id; saveAll(); stats(); showAnswer(q, c, true);
+  delete s.redo; s.active = q.id; saveAll(); stats(); showAnswer(q, c, true);
   const r = document.querySelector("#after .result");
   if(r && document.body.dataset.view==="questoes") r.scrollIntoView({behavior:"smooth", block:"nearest"});
 }
@@ -1230,7 +1297,8 @@ function timeout(q){
 $("#timer").onchange = e=>{ const c = tcfg(); c.on = e.target.checked; saveAll(); if(!c.on) stopTimer(); else renderTimerCtl(); };
 $("#tmin").querySelectorAll("button").forEach(b=>b.onclick=()=>{ tcfg().min = +b.dataset.m; saveAll(); renderTimerCtl(); });
 $("#tpill").onclick = ()=>{ if(document.body.dataset.view!=="questoes") showView("questoes"); };
-$("#quick").onchange = e=>{ const s=st(TAB); s.quick=e.target.checked; saveAll(); if(!(s.cur && s.answered[s.cur])) render(); };
+$("#quick").onchange = e=>{ const s=st(TAB); s.quick=e.target.checked; saveAll(); if(!(s.cur && isDone(s, s.cur))) render(); };
+$("#s-ans").onclick = ()=>showDoneList($("#donelist").hidden);
 $("#s-hid").onclick = ()=>{ const box = $("#hidelist"); box.hidden = !box.hidden; if(!box.hidden) renderHideList(); $("#s-hid").setAttribute("aria-expanded", String(!box.hidden)); };
 $("#reset").onclick = ()=>{ const s = st(TAB), all = Object.keys(s.answered).length, sel = temaSel();
   if(sel){ const n = tabData().questions.filter(q=>inTema(q, sel) && s.answered[q.id]).length;
