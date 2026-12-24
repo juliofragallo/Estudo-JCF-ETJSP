@@ -161,7 +161,15 @@ details.ref blockquote{margin:6px 0 2px;padding:8px 12px;border-left:3px solid v
 .prb.p-a{background:var(--bad);border-color:var(--bad);color:var(--on)} .prb.p-b{background:var(--brand-soft);border-color:var(--accent);color:var(--brand)} .prb.p-c{color:var(--muted)}
 details.ref .xnote{display:block;margin-top:6px;font-size:.78rem;color:var(--muted);font-style:italic}
 .fitem .ftop .tag.atag{margin-left:auto}
-.alt .tx{flex:1}
+.alt .tx{flex:1;min-width:0;overflow-wrap:anywhere}
+/* riscar alternativa (✕), como nas páginas das matérias */
+.alt .x{flex:0 0 auto;margin-left:auto;border:none;background:none;color:var(--muted);cursor:pointer;font:inherit;font-size:.8rem;padding:2px 6px;border-radius:6px;align-self:flex-start}
+.alt .x:hover{background:var(--chip);color:var(--ink)}
+.alt .x:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.alt.struck .tx{text-decoration:line-through;color:var(--muted)}
+.alt.struck .tx img{opacity:.35}
+@media (max-width:560px){.alt .x{padding:6px 10px;margin:-4px -6px 0 0}}
+@media print{.alt .x{display:none!important}}
 .tag.qk,.tag.h{background:var(--chip);color:var(--muted)}
 footer{color:var(--muted);font-size:.78rem;margin-top:26px;text-align:center}
 .oficina{position:absolute;left:-9999px;top:0;width:900px;height:600px;border:0;visibility:hidden}
@@ -346,7 +354,7 @@ function ligaOpcoes(){
 async function refaz(){                       // liga/desliga o Estudo Rápido na questão aberta, sem zerar o tempo
   const x = G.sim.itens[G.sim.cur], vez = VEZ; let o; try{ o = (await pagina(x.p)).s; }catch(e){ return; }
   if(vez!==VEZ || !naQuestao() || !$("#alts")) return;
-  const q = abreQuestao(o, x); if(q){ marcada = null; desenha(q, x); }
+  const q = abreQuestao(o, x); if(q){ marcada = null; RISCQ = null; desenha(q, x); }
 }
 const relogio = s => `${Math.floor(s/60)}:${String(s%60).padStart(2, "0")}`;
 function comecaTempo(){
@@ -456,6 +464,7 @@ async function conta(){                       // abre uma página por vez, para 
 
 /* ---------- tela 2: questões ---------- */
 let marcada = null, VEZ = 0, RAPIDA = false;   // RAPIDA: a questão na tela foi aberta no Estudo Rápido
+let RISC = new Set(), RISCQ = null;            // alternativas riscadas (✕) na questão aberta; não são salvas
 function mapa(s){
   let h = "", ult = null;
   s.itens.forEach((x, i)=>{ if(x.p!==ult){ h += (ult===null ? "" : "</div>") + `<p class="grp">${esc(nomeDe(x.p))}</p><div class="nums">`; ult = x.p; }
@@ -496,10 +505,19 @@ function desenha(q, x){
 }
 function pergunta(x){
   const alts = [...document.querySelectorAll("#alts .alt")];
+  const chave = x.p + "|" + x.id; if(RISCQ!==chave){ RISC = new Set(); RISCQ = chave; }   // outra questão: começa sem riscos
+  alts.forEach(li=>{ const l = li.dataset.l, tx = [...li.children].find(e=>e.tagName==="SPAN" && !e.classList.contains("l"));
+    if(tx) tx.classList.add("tx"); li.classList.toggle("struck", RISC.has(l));
+    li.insertAdjacentHTML("beforeend", `<button type="button" class="x" data-x="${l}" title="Riscar/desriscar alternativa" aria-label="Riscar alternativa ${l}" aria-pressed="${RISC.has(l)}">✕</button>`); });
   $("#acoes").innerHTML = `<button type="button" class="btn primary" id="resp" disabled>Responder</button>${proxima(G.sim, G.sim.cur)>=0 ? `<button type="button" class="btn ghost" id="pula">Pular</button>` : ""}<span class="hint">Teclas: letra da alternativa, Enter responde</span>`;
   const escolhe = li => { marcada = li.dataset.l; alts.forEach(a=>{ a.classList.toggle("sel", a===li); a.setAttribute("aria-pressed", String(a===li)); }); $("#resp").disabled = false; };
-  alts.forEach(li=>{ li.tabIndex = 0; li.setAttribute("role", "button"); li.setAttribute("aria-pressed", "false"); li.onclick = ()=>escolhe(li);
-    li.onkeydown = e=>{ if(e.key===" " || (e.key==="Enter" && marcada!==li.dataset.l)){ e.preventDefault(); e.stopPropagation(); escolhe(li); } }; });
+  alts.forEach(li=>{ li.tabIndex = 0; li.setAttribute("role", "button"); li.setAttribute("aria-pressed", "false"); li.onclick = e=>{ if(e.target.closest(".x")) return; escolhe(li); };
+    li.onkeydown = e=>{ if(e.target.closest(".x")) return; if(e.key===" " || (e.key==="Enter" && marcada!==li.dataset.l)){ e.preventDefault(); e.stopPropagation(); escolhe(li); } }; });
+  document.querySelectorAll("#alts .x").forEach(b=>b.onclick = e=>{ e.stopPropagation(); const l = b.dataset.x, li = b.closest(".alt");   // riscar a alternativa marcada também a desmarca
+    if(RISC.has(l)) RISC.delete(l); else RISC.add(l);
+    li.classList.toggle("struck", RISC.has(l)); b.setAttribute("aria-pressed", String(RISC.has(l)));
+    if(marcada===l && RISC.has(l)){ marcada = null; li.classList.remove("sel"); li.setAttribute("aria-pressed", "false"); $("#resp").disabled = true; }
+    b.blur(); });   // o foco sai do ✕ para Enter continuar respondendo
   $("#resp").onclick = ()=>responder(x);
   if($("#pula")) $("#pula").onclick = ()=>ir(proxima(G.sim, G.sim.cur));
 }
@@ -511,7 +529,7 @@ async function responder(x, esgotou){          // esgotou: o tempo acabou — va
   let o; try{ o = (await pagina(x.p)).s; }catch(e){ if(vez===VEZ && $("#resp")) $("#resp").disabled = false; return; }
   const q = o.corrige(x.id, c, rapido, x.w, esgotou); if(!q || feita(x)) return;
   const ok = marca(o.meta.key, x.id, q.registro);
-  x.c = c; x.ok = q.ok; x.q = rapido; if(!rapido) delete x.w; if(esgotou) x.to = true;
+  RISCQ = null; x.c = c; x.ok = q.ok; x.q = rapido; if(!rapido) delete x.w; if(esgotou) x.to = true;
   const g = salva(); if(vez!==VEZ || TELA!=="questao") return;
   const s = G.sim, f = feitos(s), ch = document.querySelectorAll(".andamento .chip b");
   ch[0].textContent = f; ch[1].textContent = certos(s); $(".andamento .bar i").style.width = 100*f/s.itens.length + "%"; $(".andamento .bar").setAttribute("aria-valuenow", f);
