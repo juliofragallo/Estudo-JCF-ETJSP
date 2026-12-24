@@ -1154,6 +1154,14 @@
     .qs-tstat{ padding-left: 0; margin-top: 0; }
   }
   .qs-fund .qs-note.qs-author{ display: block; margin: 0 0 12px; }
+  /* riscar alternativa (✕) — Modelo Pagina V2 */
+  .qs-alt .x{ flex: 0 0 auto; margin-left: auto; border: none; background: none; color: var(--ink-faint); cursor: pointer; font: inherit; font-size: 0.8rem; padding: 2px 6px; border-radius: 6px; align-self: flex-start; }
+  .qs-alt .x:hover{ background: var(--line); color: var(--ink); }
+  .qs-alt .x:focus-visible{ outline: 2px solid var(--accent); outline-offset: 1px; }
+  .qs-alt .tx{ flex: 1; min-width: 0; }
+  .qs-alt.struck .tx{ text-decoration: line-through; color: var(--ink-faint); }
+  @media (max-width: 560px){ .qs-alt .x{ padding: 6px 10px; margin: -4px -6px 0 0; } }
+  @media print{ .qs-alt .x{ display: none !important; } }
 </style>
 <template id="app-shell"><div class="app">
   <div class="scrim" id="scrim"></div>
@@ -13051,6 +13059,8 @@
   var QS_KEY = 'tjsp-revisao-simulados-v1';
   var QS_LET = ['A', 'B', 'C', 'D', 'E'];
   var qsSelected = null;   // alternativa marcada (ainda não respondida)
+  /* Riscar alternativas (Modelo Pagina V2): riscos da questão aberta (não são salvos) */
+  var qsStruck = {}, qsStruckQ = null;
   var QS_ICON = {
     clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2h5M12 2v3"/></svg>'
   };
@@ -13352,6 +13362,7 @@
     var q = o.q, done = s.answered[o.id];
     var alts = QS_LET.filter(function(l){ return q.alts[l]; });
     var quick = done ? done.q : s.quick;
+    if (qsStruckQ !== o.id || done){ qsStruck = {}; qsStruckQ = o.id; }   // outra questão: começa sem riscos
     if (quick){ var w = done ? done.w : qsWrongFor(o); alts = alts.filter(function(l){ return l === q.gab || l === w; }); }
     var stem = qsParas(q.enun) +
       (q.itens || []).map(function(it){ return '<p class="item"><b>' + esc(it[0]) + (/^[A-Za-z0-9]+$/.test(it[0]) ? '.' : '') + '</b>' + esc(it[1]) + '</p>'; }).join('') +
@@ -13362,7 +13373,8 @@
       qsMetaLine(q) + rep +
       '<div class="qs-stem">' + stem + '</div>' +
       (quick && !done ? '<div class="qs-note">Estudo Rápido: só duas alternativas — uma é a correta.</div>' : '') +
-      '<ul class="qs-alts" id="qsAlts">' + alts.map(function(l){ return '<li class="qs-alt" data-l="' + l + '" tabindex="0" role="button"><span class="l">' + l + '</span><span>' + esc(q.alts[l]) + '</span></li>'; }).join('') + '</ul>' +
+      '<ul class="qs-alts" id="qsAlts">' + alts.map(function(l){ return '<li class="qs-alt' + (qsStruck[l] ? ' struck' : '') + '" data-l="' + l + '" tabindex="0" role="button"><span class="l">' + l + '</span><span class="tx">' + esc(q.alts[l]) + '</span>' +
+        (done ? '' : '<button type="button" class="x" data-x="' + l + '" title="Riscar/desriscar alternativa" aria-label="Riscar alternativa ' + l + '" aria-pressed="' + !!qsStruck[l] + '">✕</button>') + '</li>'; }).join('') + '</ul>' +
       '<div class="qs-actions" id="qsActions"></div><div id="qsAfter"></div></article>';
     if (done) qsShowAnswer(o, done.c, done.to); else qsAsk(o);
     qsTimerCtl();
@@ -13376,13 +13388,23 @@
         Array.prototype.forEach.call(document.querySelectorAll('#qsAlts .qs-alt'), function(x){ x.classList.toggle('sel', x === li); });
         $('qsAnswer').disabled = false;
       };
-      li.onclick = choose;
-      li.onkeydown = function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); choose(); } };
+      li.onclick = function(e){ if (e.target.closest('.x')) return; choose(); };
+      li.onkeydown = function(e){ if (e.target.closest('.x')) return; if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); choose(); } };
     });
     $('qsActions').innerHTML = '<button type="button" class="btn primary" id="qsAnswer" disabled>Responder</button>' +
       '<button type="button" class="btn" id="qsSkip">Pular</button>' +
       '<button type="button" class="btn danger" id="qsHideQ" title="Não mostrar mais esta questão nesta tela">Ocultar questão</button>' +
       '<span class="qs-hint">Teclas: letra da alternativa, Enter responde</span>';
+    // riscar/desriscar: riscar a alternativa marcada também a desmarca
+    Array.prototype.forEach.call(document.querySelectorAll('#qsAlts .x'), function(b){
+      b.onclick = function(e){
+        e.stopPropagation(); var l = b.dataset.x, li = b.closest('.qs-alt');
+        if (qsStruck[l]) delete qsStruck[l]; else qsStruck[l] = true;
+        li.classList.toggle('struck', !!qsStruck[l]); b.setAttribute('aria-pressed', String(!!qsStruck[l]));
+        if (qsSelected === l && qsStruck[l]){ qsSelected = null; li.classList.remove('sel'); $('qsAnswer').disabled = true; }
+        b.blur();   // o foco sai do ✕ para Enter continuar respondendo
+      };
+    });
     $('qsAnswer').onclick = function(){ qsAnswer(o); };
     $('qsHideQ').onclick = function(){ qsHide(o); };
     $('qsSkip').onclick = function(){ qsStopTimer(); var s = qsState(); s.cur = null; s.active = null; qsSave(); qsPickNext(o.id); qsSelected = null; renderSim(); qsStartTimer(); };
@@ -13397,8 +13419,10 @@
 
   function qsShowAnswer(o, chosen, to){
     var q = o.q, ok = chosen === q.gab;
+    qsStruck = {};
+    Array.prototype.forEach.call(document.querySelectorAll('#qsAlts .x'), function(b){ b.remove(); });
     Array.prototype.forEach.call(document.querySelectorAll('#qsAlts .qs-alt'), function(li){
-      li.classList.add('done'); li.onclick = null; li.onkeydown = null; li.classList.remove('sel'); li.removeAttribute('role'); li.removeAttribute('tabindex');
+      li.classList.remove('struck'); li.classList.add('done'); li.onclick = null; li.onkeydown = null; li.classList.remove('sel'); li.removeAttribute('role'); li.removeAttribute('tabindex');
       if (li.dataset.l === q.gab) li.classList.add('right'); else if (li.dataset.l === chosen) li.classList.add('wrong');
     });
     var byAssert = q.fund.length && !/^[A-E]$/.test(q.fund[0].k);
